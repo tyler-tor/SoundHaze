@@ -1,9 +1,21 @@
-//backend/bin/www
+#!/usr/bin/env node
+// backend/bin/www
 
-//import environment variables
+// Environment variables from backend/.env (local development only; Docker and
+// the server set real environment variables and have no .env file).
 require('dotenv').config();
 
-const { port } = require('../config');
+// Stop right away, with every problem listed, if the configuration is
+// incomplete (e.g. production without JWT_SECRET or DATABASE_URL).
+const config = require('../config');
+try {
+    config.assertValidConfig();
+} catch (err) {
+    console.error(err.message);
+    process.exit(1);
+}
+
+const { port } = config;
 
 const app = require('../app');
 const db = require('../db/models');

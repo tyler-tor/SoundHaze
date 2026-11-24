@@ -18,7 +18,7 @@ Also if you don't want to make a account feel free to use the Demo User to test 
 # Steps on getting started
 1. pull the project to clone the project
 2. cd  into the backend and frontend folderds and npm install
-3. cd into the backend folder and set up your local environment with a .env file example below
+3. cd into the backend folder and create your local `.env` from the template: `cp .env.example .env` (every setting is explained in `backend/.env.example`; `frontend/.env.example` has the optional frontend settings)
 
 ![image](https://user-images.githubusercontent.com/93111660/189495259-d4260946-f6e4-4ff1-be05-ff639ff37550.png)
 

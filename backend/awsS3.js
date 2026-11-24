@@ -7,10 +7,13 @@ const sharp = require("sharp");
 const { s3: s3Config } = require("./config");
 
 // AWS SDK v3. Settings come from env vars (see config/index.js):
-//   S3_BUCKET       bucket for uploads            (default "soundcloud-bucket")
-//   AWS_REGION      the bucket's region           (default "us-west-2")
-//   MEDIA_BASE_URL  public URL prefix for uploads (default: the bucket's
-//                   S3 URL; later a CloudFront URL such as https://xyz.cloudfront.net/media)
+//   S3_BUCKET       bucket for uploads            (no default: without it,
+//                   uploads answer 503 "not configured")
+//   AWS_REGION      the bucket's region           (default "us-east-2")
+//   MEDIA_BASE_URL  public URL prefix for uploads (production:
+//                   https://soundhaze.tylertorrero.dev/media, served by
+//                   CloudFront from the private bucket; default: the
+//                   bucket's own S3 URL)
 //
 // Credentials: none are configured here. The SDK finds them by itself
 // (its "default credential provider chain"): on EC2 from the instance's IAM
@@ -74,6 +77,9 @@ const optimizeImage = async (file) => {
 // from a bucket policy / CloudFront instead (S43).
 const uploadToS3 = async (file) => {
   if (!file) throw httpError(400, "A file is required.");
+  if (!s3Config.bucket) {
+    throw httpError(503, "File uploads are not configured on this server (S3_BUCKET is not set).", "Uploads unavailable");
+  }
   let upload = file;
   if (file.mimetype && file.mimetype.startsWith("image/")) {
     try {

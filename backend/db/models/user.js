@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 // Shown for users who signed up without a profile image. The default is a
 // file in frontend/public, so it is served by the frontend itself. Set
 // DEFAULT_AVATAR_URL to use a different image (for example one on S3/CloudFront).
-const DEFAULT_AVATAR_URL = process.env.DEFAULT_AVATAR_URL || '/default-avatar.svg';
+const { defaultAvatarUrl: DEFAULT_AVATAR_URL } = require('../../config');
 
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {

@@ -8,7 +8,6 @@
     "sequelize-cli": "sequelize-cli",
     "start": "node ./bin/www",
     "dev": "node --watch ./bin/www",
-    "build": "node psql-setup-script.js",
     "db:migrate": "sequelize-cli db:migrate",
     "db:seed": "sequelize-cli db:seed:all",
     "db:reset": "node scripts/assert-not-production.js && sequelize-cli db:migrate:undo:all && sequelize-cli db:migrate && sequelize-cli db:seed:all"

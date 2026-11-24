@@ -6,19 +6,19 @@ const cors = require('cors');
 const { csrfProtection } = require('./utils/csrf');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
-const { environment } = require('./config');
-const isProduction = environment === 'production';
+const config = require('./config');
+const isProduction = config.isProduction;
 const routes = require('./routes');
 const { ValidationError } = require('sequelize');
 
 const app = express();
 
-// Behind a proxy (CloudFront, a load balancer, nginx) the client's real IP is
-// in X-Forwarded-For. Trust exactly one proxy hop in production so
-// req.ip (used by the rate limiter) is the real client IP. Not set in
-// development, where there is no proxy and the header could be faked.
-if (isProduction) {
-    app.set('trust proxy', 1);
+// Behind proxies (CloudFront -> Caddy -> Express) the client's real IP is in
+// X-Forwarded-For. TRUSTED_PROXY_HOPS says how many of those hops to believe
+// (default 1 in production, 0 in development where nobody is in front and
+// the header could be faked), so req.ip, used by the rate limiter, is right.
+if (config.trustedProxyHops > 0) {
+    app.set('trust proxy', config.trustedProxyHops);
 }
 
 app.use(morgan('dev'));
