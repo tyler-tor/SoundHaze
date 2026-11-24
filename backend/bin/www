@@ -1,12 +1,16 @@
 #!/usr/bin/env node
-// backend/bin/www
-
-// Environment variables from backend/.env (local development only; Docker and
-// the server set real environment variables and have no .env file).
+// backend/bin/www: starts the API server.
+//
+// 1. Load backend/.env (local development only; Docker and the server set
+//    real environment variables and have no .env file).
+// 2. Check the configuration and stop with a list of problems if needed.
+// 3. Check the database connection; exit with code 1 if it fails, so Docker's
+//    restart policy tries again instead of running a server that cannot work.
+// 4. Listen, and on SIGTERM/SIGINT (docker stop, redeploy, Ctrl+C) stop
+//    accepting connections, let open requests finish, close the database
+//    pool, then exit.
 require('dotenv').config();
 
-// Stop right away, with every problem listed, if the configuration is
-// incomplete (e.g. production without JWT_SECRET or DATABASE_URL).
 const config = require('../config');
 try {
     config.assertValidConfig();
@@ -15,21 +19,53 @@ try {
     process.exit(1);
 }
 
-const { port } = config;
-
 const app = require('../app');
 const db = require('../db/models');
 
-//check the database connection before starting the app
-db.sequelize
-    .authenticate()
-    .then(() => {
-        console.log('Database connection success! Sequelize is ready to use...');
+const start = async () => {
+    try {
+        await db.sequelize.authenticate();
+        console.log(`Database connection success (${db.sequelize.getDialect()}).`);
+    } catch (err) {
+        // The message only: the full error object can include connection details.
+        console.error(`Database connection failure: ${err.message}`);
+        process.exit(1);
+    }
 
-        //start listening for connections
-        app.listen(port, () => console.log(`Listening on port ${port}...`));
-    })
-    .catch((err) => {
-        console.log('Database connection failure.');
-        console.error(err);
-    })
+    const server = app.listen(config.port, () => {
+        console.log(`Listening on port ${config.port} (${config.environment}${config.serveFrontend ? ', serving the frontend' : ', API only'})...`);
+    });
+    server.keepAliveTimeout = config.keepAliveTimeoutMs;
+    server.headersTimeout = config.keepAliveTimeoutMs + 1000;
+
+    let stopping = false;
+    const shutdown = (signal) => {
+        if (stopping) return;
+        stopping = true;
+        console.log(`${signal} received: finishing open requests, then exiting...`);
+
+        const force = setTimeout(() => {
+            console.error(`Requests still open after ${config.shutdownTimeoutMs} ms: exiting anyway.`);
+            process.exit(1);
+        }, config.shutdownTimeoutMs);
+        force.unref();
+
+        server.close(async (err) => {
+            try {
+                await db.sequelize.close();
+            } catch (closeErr) {
+                console.error(`Closing the database pool failed: ${closeErr.message}`);
+            }
+            console.log('Server stopped.');
+            process.exit(err ? 1 : 0);
+        });
+        // Keep-alive connections with no request in flight would otherwise
+        // hold server.close() open until they time out.
+        server.closeIdleConnections();
+    };
+
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    process.on('SIGINT', () => shutdown('SIGINT'));
+};
+
+start();

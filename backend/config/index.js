@@ -143,6 +143,13 @@ const config = {
     serveFrontend: bool('SERVE_FRONTEND', false),
     // Strict-Transport-Security max-age in production (0 = do not send).
     hstsSeconds: int('HSTS_SECONDS', 31536000),
+    // On SIGTERM (docker stop, redeploy) open requests get this long to finish
+    // before the process exits anyway. Below Docker's 10 s kill timeout.
+    shutdownTimeoutMs: int('SHUTDOWN_TIMEOUT_MS', 8000),
+    // How long an idle keep-alive connection from the reverse proxy stays
+    // open. Longer than the proxy's own idle timeout (set Caddy's upstream
+    // keepalive lower), so Node never closes a connection the proxy is reusing.
+    keepAliveTimeoutMs: int('KEEP_ALIVE_TIMEOUT_MS', 65000),
     defaultAvatarUrl: str('DEFAULT_AVATAR_URL', '/default-avatar.svg'),
 };
 

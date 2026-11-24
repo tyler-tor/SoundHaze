@@ -9,6 +9,7 @@ const cookieParser = require('cookie-parser');
 const config = require('./config');
 const isProduction = config.isProduction;
 const routes = require('./routes');
+const healthRouter = require('./routes/health');
 const { ValidationError } = require('sequelize');
 
 const app = express();
@@ -21,7 +22,51 @@ if (config.trustedProxyHops > 0) {
     app.set('trust proxy', config.trustedProxyHops);
 }
 
-app.use(morgan('dev'));
+// ---- Security headers (helmet) --------------------------------------------
+// Production: the frontend is static files on S3 + CloudFront (CloudFront adds
+// the page's own headers) and this server only answers /api with JSON. A JSON
+// response never needs to load scripts, styles or frames, so its CSP is the
+// strictest possible one. With SERVE_FRONTEND=true Express also serves the
+// React build, which needs a real page CSP.
+const pageCsp = {
+    directives: {
+        'script-src': ["'self'", 'https://kit.fontawesome.com'],
+        'connect-src': ["'self'", 'https://ka-f.fontawesome.com'],
+        'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+        'media-src': ["'self'", 'blob:', 'https:'],
+        'font-src': ["'self'", 'data:', 'https:']
+    }
+};
+const apiOnlyCsp = {
+    useDefaults: false,
+    directives: {
+        'default-src': ["'none'"],
+        'frame-ancestors': ["'none'"],
+        'base-uri': ["'none'"],
+        'form-action': ["'none'"]
+    }
+};
+app.use(
+    helmet({
+        contentSecurityPolicy: config.serveFrontend ? pageCsp : apiOnlyCsp,
+        // The site and the API share one origin (CloudFront routes /api here),
+        // so nothing on another origin needs to read these responses.
+        crossOriginResourcePolicy: { policy: 'same-origin' },
+        // Cross-Origin-Embedder-Policy stays off (helmet's default); it would
+        // block the cover images and audio served from the media bucket.
+        // HSTS only over real HTTPS (production); a value of 0 turns it off.
+        strictTransportSecurity: isProduction && config.hstsSeconds > 0
+            ? { maxAge: config.hstsSeconds, includeSubDomains: true }
+            : false
+    })
+);
+
+// Health checks come before logging, cookies and CSRF: Docker calls them
+// every 30 seconds, and they must work without a session (routes/health.js).
+app.use(healthRouter);
+
+// One line per request; Apache "combined" format in production (for log tools).
+app.use(morgan(isProduction ? 'combined' : 'dev'));
 app.use(cookieParser());
 // Small body limits: JSON/form bodies here are tiny. File uploads are
 // multipart and handled (with their own size limits) by multer in awsS3.js.
@@ -40,32 +85,6 @@ if (!isProduction) {
     //enable cors only in development
     app.use(cors());
 };
-
-//helmet sets a variety of security headers (HSTS, X-Content-Type-Options,
-//X-Frame-Options, Referrer-Policy, Content-Security-Policy, ...)
-app.use(
-    helmet({
-        // Allow other origins (e.g. the frontend on S3/CloudFront) to load
-        // resources served by this API.
-        crossOriginResourcePolicy: { policy: 'cross-origin' },
-        // Cross-Origin-Embedder-Policy stays off (helmet 7+ default). Turning
-        // it on would block the S3 images and audio, which do not send
-        // Cross-Origin-Resource-Policy headers.
-        // The CSP mainly matters for the React build that Express serves in
-        // production (routes/index.js). Extend helmet's defaults with what
-        // the app actually loads: the Font Awesome kit, images and audio
-        // from S3 (any https URL), and the player's blob: media.
-        contentSecurityPolicy: {
-            directives: {
-                'script-src': ["'self'", 'https://kit.fontawesome.com'],
-                'connect-src': ["'self'", 'https://ka-f.fontawesome.com'],
-                'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-                'media-src': ["'self'", 'blob:', 'https:'],
-                'font-src': ["'self'", 'data:', 'https:']
-            }
-        }
-    })
-);
 
 // CSRF check for every POST/PUT/PATCH/DELETE (see utils/csrf.js).
 // The token comes from GET /api/csrf/restore (routes/index.js).
