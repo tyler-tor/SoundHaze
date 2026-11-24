@@ -1,0 +1,24 @@
+# Allowlist: ignore everything, then add back only what the image needs.
+# Keeps .env files, local databases, node_modules (built for macOS) and test
+# files out of the build context and out of the image.
+*
+!package.json
+!package-lock.json
+!.sequelizerc
+!app.js
+!awsS3.js
+!bin/
+!config/
+!db/
+!routes/
+!scripts/
+!utils/
+!docker/
+
+# Never ship local databases or env files, even inside the folders above.
+**/*.db
+**/*.db-journal
+**/*.sqlite
+**/.env
+**/.env.*
+**/node_modules
