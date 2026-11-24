@@ -1,44 +1,48 @@
 // backend/db/seeders/20261123000000-demo-data.js
 //
 // Inserts the demo data (users, albums, songs, playlists, comments) from
-// db/seed-data.js. Safe to run on every deploy:
+// db/seed-data.js, with media URLs built by db/seed.js. Safe to run on every
+// deploy:
 //   - It does nothing if the database already has users (in particular the
 //     demo user), so it never touches real data and never duplicates rows.
 //   - It never sets primary-key ids. The database assigns them, and related
-//     rows look the ids up by username / title, so Postgres' auto-increment
-//     counters stay correct.
+//     rows look the ids up by natural keys (username; album title per user;
+//     song title per album), so Postgres' auto-increment counters stay correct.
 //   - Everything runs in one transaction: either all demo data is inserted
 //     or none of it.
 //   - "down" (seed undo) refuses to run when NODE_ENV=production.
 'use strict';
 
 const bcrypt = require('bcryptjs');
-const data = require('../seed-data');
+const { loadSeed } = require('../seed');
+const { DEMO_USERNAME } = require('../demo');
 const { assertNotProduction } = require('../safety');
 
-const DEMO_USERNAME = 'Demo-lition';
-
-// The old Render setup put the tables in a Postgres schema (SCHEMA env var).
-const schema = process.env.NODE_ENV === 'production' ? process.env.SCHEMA : undefined;
+// Only for an old Render-style database that keeps tables in a named schema.
+const schema = process.env.SCHEMA || undefined;
 const table = (tableName) => (schema ? { tableName, schema } : tableName);
 
-// Returns a Map of key -> id for rows of `tableName` whose `column` is in `keys`.
-async function idsBy(queryInterface, tableName, column, keys, transaction) {
+// Map of "a|b" natural key -> id for the rows of `tableName` matching `where`.
+async function idMap(queryInterface, tableName, keyColumns, where, transaction) {
   const rows = await queryInterface.select(null, table(tableName), {
-    attributes: ['id', column],
-    where: { [column]: keys },
+    attributes: ['id', ...keyColumns],
+    where,
     transaction,
     raw: true
   });
-  const map = new Map(rows.map((row) => [row[column], row.id]));
-  for (const key of keys) {
-    if (!map.has(key)) throw new Error(`Seed lookup failed: ${tableName}.${column} = ${key}`);
-  }
-  return map;
+  return new Map(rows.map((row) => [keyColumns.map((c) => row[c]).join('|'), row.id]));
 }
+
+const lookup = (map, key, what) => {
+  const id = map.get(key);
+  if (id === undefined) throw new Error(`Seed lookup failed: ${what} "${key}"`);
+  return id;
+};
 
 module.exports = {
   async up(queryInterface) {
+    const data = loadSeed();
+
     await queryInterface.sequelize.transaction(async (transaction) => {
       const existing = await queryInterface.select(null, table('Users'), {
         attributes: ['id', 'username'],
@@ -68,54 +72,64 @@ module.exports = {
         hashedPassword: bcrypt.hashSync(u.password),
         previewImage: u.previewImage
       })), { transaction });
-      const userIds = await idsBy(queryInterface, 'Users', 'username',
-        data.users.map((u) => u.username), transaction);
+      const userIds = await idMap(queryInterface, 'Users', ['username'],
+        { username: data.users.map((u) => u.username) }, transaction);
+      const userId = (username) => lookup(userIds, username, 'user');
 
-      // Albums
+      // Albums (titles are unique per user)
       await queryInterface.bulkInsert(table('Albums'), data.albums.map((a) => ({
         title: a.title,
         description: a.description,
         previewImage: a.previewImage,
-        userId: userIds.get(a.owner)
+        userId: userId(a.owner)
       })), { transaction });
-      const albumIds = await idsBy(queryInterface, 'Albums', 'title',
-        data.albums.map((a) => a.title), transaction);
+      const albumIds = await idMap(queryInterface, 'Albums', ['userId', 'title'],
+        { userId: [...userIds.values()] }, transaction);
+      const albumId = (owner, title) => lookup(albumIds, `${userId(owner)}|${title}`, 'album');
 
-      // Songs
+      // Songs (titles are unique per album)
       await queryInterface.bulkInsert(table('Songs'), data.songs.map((s) => ({
         title: s.title,
         description: s.description,
         url: s.url,
         previewImage: s.previewImage,
-        albumId: s.album ? albumIds.get(s.album) : null,
-        userId: userIds.get(s.owner)
+        albumId: albumId(s.owner, s.album),
+        userId: userId(s.owner)
       })), { transaction });
-      const songIds = await idsBy(queryInterface, 'Songs', 'title',
-        data.songs.map((s) => s.title), transaction);
+      const songIdsByAlbum = await idMap(queryInterface, 'Songs', ['albumId', 'title'],
+        { albumId: [...albumIds.values()] }, transaction);
+      // Playlists and comments name songs by title (unique within the seed data).
+      const songByTitle = new Map(data.songs.map((s) => [s.title, s]));
+      const songId = (title) => {
+        const s = songByTitle.get(title);
+        if (!s) throw new Error(`Seed lookup failed: song "${title}"`);
+        return lookup(songIdsByAlbum, `${albumId(s.owner, s.album)}|${title}`, 'song');
+      };
 
       // Playlists
       await queryInterface.bulkInsert(table('Playlists'), data.playlists.map((p) => ({
         name: p.name,
         previewImage: p.previewImage,
-        userId: userIds.get(p.owner)
+        userId: userId(p.owner)
       })), { transaction });
-      const playlistIds = await idsBy(queryInterface, 'Playlists', 'name',
-        data.playlists.map((p) => p.name), transaction);
+      const playlistIds = await idMap(queryInterface, 'Playlists', ['userId', 'name'],
+        { userId: [...userIds.values()] }, transaction);
 
       // Songs in playlists
-      await queryInterface.bulkInsert(table('PlaylistSongs'), data.playlists.flatMap((p) =>
-        p.songs.map((title) => ({
-          playlistId: playlistIds.get(p.name),
-          songId: songIds.get(title)
-        }))
-      ), { transaction });
+      const entries = data.playlists.flatMap((p) => p.songs.map((title) => ({
+        playlistId: lookup(playlistIds, `${userId(p.owner)}|${p.name}`, 'playlist'),
+        songId: songId(title)
+      })));
+      if (entries.length) await queryInterface.bulkInsert(table('PlaylistSongs'), entries, { transaction });
 
       // Comments
-      await queryInterface.bulkInsert(table('Comments'), data.comments.map((c) => ({
-        body: c.body,
-        songId: songIds.get(c.song),
-        userId: userIds.get(c.author)
-      })), { transaction });
+      if (data.comments.length) {
+        await queryInterface.bulkInsert(table('Comments'), data.comments.map((c) => ({
+          body: c.body,
+          songId: songId(c.song),
+          userId: userId(c.author)
+        })), { transaction });
+      }
 
       console.log('Demo seed data inserted.');
     });

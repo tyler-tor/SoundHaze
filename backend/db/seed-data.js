@@ -1,1174 +1,310 @@
 // backend/db/seed-data.js
 //
-// Demo data for the seeder in db/seeders/20261123000000-demo-data.js.
-// Relationships use natural keys (username, album title, song title) instead
-// of fixed numeric ids, so the database picks the ids itself. That keeps
-// Postgres' auto-increment counters correct.
+// The demo data: users, their albums with songs, playlists and comments.
+// Used by the seeder (db/seeders/20261123000000-demo-data.js, empty database
+// only) and by the nightly demo reset (scripts/demo-reset.js, demo user only).
 //
-// The passwords are for public demo accounts only; they are hashed with
-// bcrypt when the seeder runs.
+// Media: every picture and audio file is referenced by its S3 key under
+// seed/ (avatar, cover, audio). db/media-manifest.json lists each key with
+// where the file comes from. URLs are built in db/seed.js:
+//   MEDIA_BASE_URL set    -> MEDIA_BASE_URL + "/" + key   (production)
+//   MEDIA_BASE_URL unset  -> the manifest's legacyUrl      (local development)
+//
+// Adding data (see also scripts/seed-manifest.js):
+//   1. Add an album with its songs below (or a song to an album, a playlist...).
+//      Give each new file a NEW key with the next free number, e.g.
+//      seed/audio/song-101.mp3. Never renumber or reuse a key: CloudFront
+//      caches files for a year.
+//   2. Run `npm run seed:manifest` to add the new keys to the manifest, then
+//      fill in "source" (and "license") for them.
+//   3. `npm test` checks that every reference is valid.
+//
+// Rules (checked by the tests): usernames, album titles and song titles are
+// unique within this file (playlists and comments refer to songs by title),
+// and a user's playlist names are unique.
+//
+// Relationships use these natural keys, never numeric ids: the database picks
+// the ids, so Postgres' auto-increment counters stay correct.
+//
+// Passwords are for the public demo data only and are hashed when seeding. In
+// production every seed user except the demo user gets a random password.
 'use strict';
 
-module.exports =
-{
-  "users": [
-    {
-      "username": "Demo-lition",
-      "email": "demo@user.io",
-      "password": "password",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-4.jpg"
-    },
-    {
-      "username": "Los Lonley Boys",
-      "email": "loslonleyboys@user.io",
-      "password": "password2",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-7.jpg"
-    },
-    {
-      "username": "Mac Miller",
-      "email": "macmiller@user.io",
-      "password": "password3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-8.jpg"
-    },
-    {
-      "username": "Leon Bridges",
-      "email": "leonbridges@user.io",
-      "password": "password3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-5.jpg"
-    },
-    {
-      "username": "Kid Cudi",
-      "email": "kidcudi@user.io",
-      "password": "password3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-6.jpg"
-    },
-    {
-      "username": "JohnSmith",
-      "email": "john.smith@gmail.com",
-      "password": "JohnsPassword",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-4.jpg"
-    },
-    {
-      "username": "JaneDoe",
-      "email": "jane.doe@gmail.com",
-      "password": "JanesPassword",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-5.jpg"
-    }
+module.exports = {
+  users: [
+    { username: 'Demo-lition', email: 'demo@user.io', password: 'password', avatar: 'seed/avatars/user-01.webp' },
+    { username: 'Los Lonley Boys', email: 'loslonleyboys@user.io', password: 'password2', avatar: 'seed/avatars/user-02.webp' },
+    { username: 'Mac Miller', email: 'macmiller@user.io', password: 'password3', avatar: 'seed/avatars/user-03.webp' },
+    { username: 'Leon Bridges', email: 'leonbridges@user.io', password: 'password3', avatar: 'seed/avatars/user-04.webp' },
+    { username: 'Kid Cudi', email: 'kidcudi@user.io', password: 'password3', avatar: 'seed/avatars/user-05.webp' },
+    { username: 'JohnSmith', email: 'john.smith@gmail.com', password: 'JohnsPassword', avatar: 'seed/avatars/user-06.webp' },
+    { username: 'JaneDoe', email: 'jane.doe@gmail.com', password: 'JanesPassword', avatar: 'seed/avatars/user-07.webp' },
   ],
-  "albums": [
+
+  // Each album lists its songs. A song uses the album's cover and
+  // songDescription unless it sets its own `cover` / `description`.
+  albums: [
     {
-      "title": "Sacred",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set, released on July 18, 2006.",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "owner": "Los Lonley Boys"
+      title: 'Sacred',
+      owner: 'Los Lonley Boys',
+      cover: 'seed/covers/album-01.webp',
+      description: 'Sacred is the Los Lonely Boys\' fourth album and their second studio set, released on July 18, 2006.',
+      songDescription: 'Sacred is the Los Lonely Boys\' fourth album and their second studio set',
+      songs: [
+        { title: 'My Way', audio: 'seed/audio/song-001.mp3' },
+        { title: 'Oracle', audio: 'seed/audio/song-002.mp3' },
+        { title: 'Diamonds', audio: 'seed/audio/song-003.mp3' },
+        { title: 'Oye Mamacita', audio: 'seed/audio/song-004.mp3' },
+        { title: 'I Never Met A Woman', audio: 'seed/audio/song-005.mp3' },
+        { title: 'Roses', audio: 'seed/audio/song-006.mp3' },
+        { title: 'Texican Style', audio: 'seed/audio/song-007.mp3' },
+        { title: 'One More Day', audio: 'seed/audio/song-008.mp3' },
+        { title: 'Memories', audio: 'seed/audio/song-009.mp3' },
+        { title: 'My Loneliness', audio: 'seed/audio/song-010.mp3' },
+        { title: 'Outlaws', audio: 'seed/audio/song-011.mp3' },
+        { title: 'Home', audio: 'seed/audio/song-012.mp3' },
+        { title: 'Living My Life', audio: 'seed/audio/song-013.mp3' },
+      ]
     },
     {
-      "title": "Hyrbrid Theory",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park, released on October 24, 2000",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "owner": "Demo-lition"
+      title: 'Hyrbrid Theory',
+      owner: 'Demo-lition',
+      cover: 'seed/covers/album-02.webp',
+      description: 'Hybrid Theory is the debut studio album by American rock band Linkin Park, released on October 24, 2000',
+      songDescription: 'Hybrid Theory is the debut studio album by American rock band Linkin Park',
+      songs: [
+        { title: 'Papercut', audio: 'seed/audio/song-014.mp3' },
+        { title: 'One Step Closer', audio: 'seed/audio/song-015.mp3' },
+        { title: 'With You', audio: 'seed/audio/song-016.mp3' },
+        { title: 'Points of Authority', audio: 'seed/audio/song-017.mp3' },
+        { title: 'Crawling', audio: 'seed/audio/song-018.mp3' },
+        { title: 'Runaway', audio: 'seed/audio/song-019.mp3' },
+        { title: 'By Myself', audio: 'seed/audio/song-020.mp3' },
+        { title: 'In The End', audio: 'seed/audio/song-021.mp3' },
+        { title: 'A Place for my Head', audio: 'seed/audio/song-022.mp3' },
+        { title: 'Forgotten', audio: 'seed/audio/song-023.mp3' },
+        { title: 'Cure For the Itch', audio: 'seed/audio/song-024.mp3' },
+        { title: 'Pushing Me Away', audio: 'seed/audio/song-025.mp3' },
+      ]
     },
     {
-      "title": "Meteora",
-      "description": "Meteora is the second studio album by American rock band Linkin Park. It was released on March 25, 2003",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "owner": "Demo-lition"
+      title: 'Meteora',
+      owner: 'Demo-lition',
+      cover: 'seed/covers/album-03.webp',
+      description: 'Meteora is the second studio album by American rock band Linkin Park. It was released on March 25, 2003',
+      songDescription: 'Meteora is the second studio album by American rock band Linkin Park.',
+      songs: [
+        { title: 'Foreword', audio: 'seed/audio/song-026.mp3' },
+        { title: 'Dont Stay', audio: 'seed/audio/song-027.mp3' },
+        { title: 'Somewhere I Belong', audio: 'seed/audio/song-028.mp3' },
+        { title: 'Lying From You', audio: 'seed/audio/song-029.mp3' },
+        { title: 'Hit the Floor', audio: 'seed/audio/song-030.mp3' },
+        { title: 'Easier to Run', audio: 'seed/audio/song-031.mp3' },
+        { title: 'Faint', audio: 'seed/audio/song-032.mp3' },
+        { title: 'Figure', audio: 'seed/audio/song-033.mp3' },
+        { title: 'Breaking the Habit', audio: 'seed/audio/song-034.mp3' },
+        { title: 'From the Inside', audio: 'seed/audio/song-035.mp3' },
+        { title: 'Nobodys Listening', audio: 'seed/audio/song-036.mp3' },
+        { title: 'Session', audio: 'seed/audio/song-037.mp3' },
+        { title: 'Numb', audio: 'seed/audio/song-038.mp3' },
+      ]
     },
     {
-      "title": "Coming Home",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges. It was released on June 23",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "owner": "Leon Bridges"
+      title: 'Coming Home',
+      owner: 'Leon Bridges',
+      cover: 'seed/covers/album-04.webp',
+      description: 'Coming Home is the debut studio album by American singer Leon Bridges. It was released on June 23',
+      songDescription: 'Coming Home is the debut studio album by American singer Leon Bridges.',
+      songs: [
+        { title: 'Coming Home', audio: 'seed/audio/song-039.mp3' },
+        { title: 'Better Man', audio: 'seed/audio/song-040.mp3' },
+        { title: 'Brown Skin Girl', audio: 'seed/audio/song-041.mp3' },
+        { title: 'Smooth Sailin', audio: 'seed/audio/song-042.mp3' },
+        { title: 'Shine', audio: 'seed/audio/song-043.mp3' },
+        { title: 'Lisa Sawyer', audio: 'seed/audio/song-044.mp3' },
+        { title: 'Flowers', audio: 'seed/audio/song-045.mp3' },
+        { title: 'Pull Away', audio: 'seed/audio/song-046.mp3' },
+        { title: 'Twistin & Groovin', audio: 'seed/audio/song-047.mp3' },
+        { title: 'River', audio: 'seed/audio/song-048.mp3' },
+        { title: 'There She Goes', audio: 'seed/audio/song-049.mp3' },
+        { title: 'Daisy Mae', audio: 'seed/audio/song-050.mp3' },
+        { title: 'Mississippi Kisses', audio: 'seed/audio/song-051.mp3' },
+        { title: 'Here In My Arms', audio: 'seed/audio/song-052.mp3' },
+        { title: 'Outta Line', audio: 'seed/audio/song-053.mp3' },
+      ]
     },
     {
-      "title": "K.I.D.S",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "owner": "Mac Miller"
+      title: 'K.I.D.S',
+      owner: 'Mac Miller',
+      cover: 'seed/covers/album-05.webp',
+      description: 'K.I.D.S. is the fourth mixtape by American rapper Mac Miller.',
+      songDescription: 'K.I.D.S. is the fourth mixtape by American rapper Mac Miller.',
+      songs: [
+        { title: 'K.I.D.S', audio: 'seed/audio/song-054.mp3' },
+        { title: 'Outside', audio: 'seed/audio/song-055.mp3' },
+        { title: 'Get Em Up', audio: 'seed/audio/song-056.mp3' },
+        { title: 'Nikes on My Feet', audio: 'seed/audio/song-057.mp3' },
+        { title: 'Senior Skip Day', audio: 'seed/audio/song-058.mp3' },
+        { title: 'The Spins', audio: 'seed/audio/song-059.mp3' },
+        { title: 'Dont Mind If I Do', audio: 'seed/audio/song-060.mp3' },
+        { title: 'Paper Route', audio: 'seed/audio/song-061.mp3' },
+        { title: 'Good Evening', audio: 'seed/audio/song-062.mp3' },
+        { title: 'Ride Around', audio: 'seed/audio/song-063.mp3' },
+        { title: 'Knock Knock', audio: 'seed/audio/song-064.mp3' },
+        { title: 'Mad Flava, Heavy Flow', audio: 'seed/audio/song-065.mp3' },
+        { title: 'Kool Aid & Frozen Pizza', audio: 'seed/audio/song-066.mp3' },
+        { title: 'All I Want is You', audio: 'seed/audio/song-067.mp3' },
+        { title: 'Poppy', audio: 'seed/audio/song-068.mp3' },
+        { title: 'Face in the Crowd', audio: 'seed/audio/song-069.mp3' },
+        { title: 'Ayye', audio: 'seed/audio/song-070.mp3' },
+        { title: 'Back in the Day', audio: 'seed/audio/song-071.mp3' },
+      ]
     },
     {
-      "title": "Circles",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "owner": "Mac Miller"
+      title: 'Circles',
+      owner: 'Mac Miller',
+      cover: 'seed/covers/album-06.webp',
+      description: 'Circles is the sixth and final studio album by American rapper and singer Mac Miller',
+      songDescription: 'Circles is the sixth and final studio album by American rapper and singer Mac Miller.',
+      songs: [
+        { title: 'Circles', audio: 'seed/audio/song-072.mp3' },
+        { title: 'Complicated', audio: 'seed/audio/song-073.mp3' },
+        { title: 'Blue World', audio: 'seed/audio/song-074.mp3' },
+        { title: 'Good News', audio: 'seed/audio/song-075.mp3' },
+        { title: 'I Can See', audio: 'seed/audio/song-076.mp3' },
+        { title: 'Everybody', audio: 'seed/audio/song-077.mp3' },
+        { title: 'Woods', audio: 'seed/audio/song-078.mp3' },
+        { title: 'Hand Me Downs', audio: 'seed/audio/song-079.mp3' },
+        { title: 'That\'s On Me', audio: 'seed/audio/song-080.mp3' },
+        { title: 'Hands', audio: 'seed/audio/song-081.mp3' },
+        { title: 'Surf', audio: 'seed/audio/song-082.mp3' },
+        { title: 'Once A Day', audio: 'seed/audio/song-083.mp3' },
+        { title: 'Right', audio: 'seed/audio/song-084.mp3' },
+        { title: 'Floating', audio: 'seed/audio/song-085.mp3' },
+      ]
     },
     {
-      "title": "Entergalactic",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi. The album was issued on September 30, 2022",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "owner": "Kid Cudi"
-    }
+      title: 'Entergalactic',
+      owner: 'Kid Cudi',
+      cover: 'seed/covers/album-07.webp',
+      description: 'Entergalactic is the eighth studio album by American musician Kid Cudi. The album was issued on September 30, 2022',
+      songDescription: 'Entergalactic is the eighth studio album by American musician Kid Cudi.',
+      songs: [
+        { title: 'Entergalactic Theme', audio: 'seed/audio/song-086.mp3' },
+        { title: 'New Mode', audio: 'seed/audio/song-087.mp3' },
+        { title: 'Do What I Want', audio: 'seed/audio/song-088.mp3' },
+        { title: 'Angel', audio: 'seed/audio/song-089.mp3' },
+        { title: 'Ignite The Love', audio: 'seed/audio/song-090.mp3' },
+        { title: 'In Love', audio: 'seed/audio/song-091.mp3' },
+        { title: 'Willing to Trust', audio: 'seed/audio/song-092.mp3' },
+        { title: 'Cant Believe it', audio: 'seed/audio/song-093.mp3' },
+        { title: 'Livin My Truth', audio: 'seed/audio/song-094.mp3' },
+        { title: 'Maybe So', audio: 'seed/audio/song-095.mp3' },
+        { title: 'Cant Shake Her', audio: 'seed/audio/song-096.mp3' },
+        { title: 'Shes Lookin for Me', audio: 'seed/audio/song-097.mp3' },
+        { title: 'My Drug', audio: 'seed/audio/song-098.mp3' },
+        { title: 'Somewhere To Fly', audio: 'seed/audio/song-099.mp3' },
+        { title: 'Burrow', audio: 'seed/audio/song-100.mp3' },
+      ]
+    },
   ],
-  "songs": [
+
+  // Songs are referred to by title.
+  playlists: [
     {
-      "title": "My Way",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/01+My+Way.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Chill',
+      owner: 'Demo-lition',
+      cover: 'seed/covers/playlist-01.webp',
+      songs: ['My Way', 'Oracle', 'Papercut', 'One Step Closer', 'Foreword', 'Dont Stay', 'Coming Home', 'Better Man', 'K.I.D.S', 'Outside', 'Circles']
     },
     {
-      "title": "Oracle",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/02+%C3%93rale.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Summer Nights',
+      owner: 'Demo-lition',
+      cover: 'seed/covers/playlist-02.webp',
+      songs: ['Complicated', 'Blue World', 'Entergalactic Theme', 'New Mode', 'Diamonds', 'Oye Mamacita', 'With You', 'Points of Authority', 'Somewhere I Belong', 'Lying From You']
     },
     {
-      "title": "Diamonds",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/03+Diamonds.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Plug Away',
+      owner: 'Demo-lition',
+      cover: 'seed/covers/playlist-03.webp',
+      songs: ['Brown Skin Girl', 'Smooth Sailin', 'Get Em Up', 'Nikes on My Feet', 'Good News', 'I Can See', 'Do What I Want', 'Angel', 'I Never Met A Woman', 'Roses']
     },
     {
-      "title": "Oye Mamacita",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/04+Oye+Mamacita.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Smile',
+      owner: 'Los Lonley Boys',
+      cover: 'seed/covers/playlist-04.webp',
+      songs: ['Crawling', 'Runaway', 'Easier to Run', 'Faint', 'Shine', 'Lisa Sawyer', 'Senior Skip Day', 'The Spins', 'Everybody', 'Woods']
     },
     {
-      "title": "I Never Met A Woman",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/05+I+Never+Met+A+Woman.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Drive',
+      owner: 'Los Lonley Boys',
+      cover: 'seed/covers/playlist-05.webp',
+      songs: ['Ignite The Love', 'In Love', 'Texican Style', 'One More Day', 'By Myself', 'In The End', 'Hit the Floor', 'Figure', 'Flowers', 'Pull Away']
     },
     {
-      "title": "Roses",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/06+Roses.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Take A Hike',
+      owner: 'Los Lonley Boys',
+      cover: 'seed/covers/playlist-06.webp',
+      songs: ['Dont Mind If I Do', 'Paper Route', 'Hand Me Downs', 'That\'s On Me', 'Willing to Trust', 'Cant Believe it', 'Memories', 'My Loneliness', 'A Place for my Head', 'Forgotten']
     },
     {
-      "title": "Texican Style",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/07+Texican+Style.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'China Town',
+      owner: 'Mac Miller',
+      cover: 'seed/covers/playlist-07.webp',
+      songs: ['Breaking the Habit', 'From the Inside', 'Twistin & Groovin', 'River', 'Good Evening', 'Ride Around', 'Hands', 'Surf', 'Livin My Truth', 'Maybe So']
     },
     {
-      "title": "One More Day",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/08+One+More+Day.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Game Away',
+      owner: 'Mac Miller',
+      cover: 'seed/covers/playlist-08.webp',
+      songs: ['Outlaws', 'Home', 'Cure For the Itch', 'Pushing Me Away', 'Nobodys Listening', 'Session', 'There She Goes', 'Daisy Mae', 'Knock Knock', 'Mad Flava, Heavy Flow']
     },
     {
-      "title": "Memories",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/09+Memories.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Weekend Hangout',
+      owner: 'Mac Miller',
+      cover: 'seed/covers/playlist-09.webp',
+      songs: ['Once A Day', 'Right', 'Cant Shake Her', 'Shes Lookin for Me', 'Living My Life', 'Numb', 'Mississippi Kisses', 'Here In My Arms', 'Outta Line', 'Kool Aid & Frozen Pizza']
     },
     {
-      "title": "My Loneliness",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/10+My+Loneliness.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Lonely Adventure',
+      owner: 'Leon Bridges',
+      cover: 'seed/covers/playlist-10.webp',
+      songs: ['All I Want is You', 'Poppy', 'Face in the Crowd', 'Ayye', 'Back in the Day', 'Floating', 'My Drug', 'Somewhere To Fly', 'Burrow', 'I Never Met A Woman']
     },
     {
-      "title": "Outlaws",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/11+Outlaws.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Beach Vibes',
+      owner: 'Leon Bridges',
+      cover: 'seed/covers/playlist-11.webp',
+      songs: ['Forgotten', 'From the Inside', 'Brown Skin Girl', 'Good Evening', 'Outside', 'Nikes on My Feet', 'Circles', 'Back in the Day', 'Hand Me Downs', 'Once A Day']
     },
     {
-      "title": "Home",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/12+Home.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Deep Thoughts',
+      owner: 'Leon Bridges',
+      cover: 'seed/covers/playlist-12.webp',
+      songs: ['Entergalactic Theme', 'Willing to Trust', 'Livin My Truth', 'Texican Style', 'Foreword', 'Easier to Run', 'Nobodys Listening', 'Smooth Sailin', 'Outta Line', 'Get Em Up']
     },
     {
-      "title": "Living My Life",
-      "description": "Sacred is the Los Lonely Boys' fourth album and their second studio set",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/13+Living+My+Life.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg",
-      "album": "Sacred",
-      "owner": "Los Lonley Boys"
+      name: 'Study Away',
+      owner: 'Kid Cudi',
+      cover: 'seed/covers/playlist-13.webp',
+      songs: ['Paper Route', 'Oracle', 'Memories', 'Home', 'The Spins', 'Faint', 'Shine', 'In Love', 'Floating', 'Crawling']
     },
     {
-      "title": "Papercut",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/01+Papercut.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
+      name: 'The Future',
+      owner: 'Kid Cudi',
+      cover: 'seed/covers/playlist-14.webp',
+      songs: ['Numb', 'River', 'Senior Skip Day', 'Poppy', 'Woods', 'Do What I Want', 'My Drug', 'Burrow', 'Points of Authority', 'Dont Stay']
     },
     {
-      "title": "One Step Closer",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/02+One+Step+Closer.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
+      name: 'Lunch Time',
+      owner: 'Kid Cudi',
+      cover: 'seed/covers/playlist-15.webp',
+      songs: ['Session', 'Twistin & Groovin', 'All I Want is You', 'Everybody', 'New Mode', 'Shes Lookin for Me', 'Runaway', 'Lying From You', 'Coming Home', 'There She Goes']
     },
-    {
-      "title": "With You",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/03+With+You.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Points of Authority",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/04+Points+Of+Authority.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Crawling",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/05+Crawling.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Runaway",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/06+Runaway.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "By Myself",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/07+By+Myself.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "In The End",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/08+In+The+End.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "A Place for my Head",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/09+A+Place+For+My+Head.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Forgotten",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/10+Forgotten.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Cure For the Itch",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/11+Cure+For+The+Itch.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Pushing Me Away",
-      "description": "Hybrid Theory is the debut studio album by American rock band Linkin Park",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/12+Pushing+Me+Away.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg",
-      "album": "Hyrbrid Theory",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Foreword",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/01+Foreword.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Dont Stay",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/02+Don't+Stay.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Somewhere I Belong",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/03+Somewhere+I+Belong.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Lying From You",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/04+Lying+From+You.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Hit the Floor",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/05+Hit+The+Floor.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Easier to Run",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/06+Easier+To+Run.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Faint",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/07+Faint.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Figure",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/09+Breaking+The+Habit.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Breaking the Habit",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/08+Figure.09.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "From the Inside",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/10+From+The+Inside.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Nobodys Listening",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/11+Nobody's+Listening.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Session",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/12+Session.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Numb",
-      "description": "Meteora is the second studio album by American rock band Linkin Park.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/13+Numb.m4a",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg",
-      "album": "Meteora",
-      "owner": "Demo-lition"
-    },
-    {
-      "title": "Coming Home",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Coming+Home.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Better Man",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Better+Man.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Brown Skin Girl",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Brown+Skin+Girl.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Smooth Sailin",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Smooth+Sailin'.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Shine",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Shine.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Lisa Sawyer",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Lisa+Sawyer.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Flowers",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Flowers.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Pull Away",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Pull+Away.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Twistin & Groovin",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Twistin'+%26+Groovin'.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "River",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/River.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "There She Goes",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/There+She+Goes.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Daisy Mae",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Daisy+Mae.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Mississippi Kisses",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mississippi+Kisses.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Here In My Arms",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Here+In+My+Arms.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "Outta Line",
-      "description": "Coming Home is the debut studio album by American singer Leon Bridges.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Outta+Line.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg",
-      "album": "Coming Home",
-      "owner": "Leon Bridges"
-    },
-    {
-      "title": "K.I.D.S",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Kickin+Incredibly+Dope+Shit+(Intro)+(Prod.+DT+Spacely).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Outside",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Outside+(Prod.+Sayez).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Get Em Up",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Get+Em+Up+(Prod.+93'+P.).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Nikes on My Feet",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Nikes+on+my+Feet+(Music+%2B+Lyrics).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Senior Skip Day",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Senior+Skip+Day.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "The Spins",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/The+Spins+(Prod.+B+%5Bdot%5D+Jay).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Dont Mind If I Do",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Don't+Mind+If+I+Do.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Paper Route",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Paper+Route+ft.+Chevy+Woods+(Prod.+Sayez).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Good Evening",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+miller+-+good+evening.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Ride Around",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Ride+Around.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Knock Knock",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Knock+Knock.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Mad Flava, Heavy Flow",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Mad+Flava+Heavy+Flow.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Kool Aid & Frozen Pizza",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Kool+Aid+And+Frozen+Pizza.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "All I Want is You",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/All+I+Want+Is+You+(Prod.+Willis+Beats).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Poppy",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Poppy+(Prod.+Black+Diamond).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Face in the Crowd",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Face+In+The+Crowd.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Ayye",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Ayye+(Prod.+ID+Labs).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Back in the Day",
-      "description": "K.I.D.S. is the fourth mixtape by American rapper Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Back+In+The+Day+(Prod.+Will+Brown).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg",
-      "album": "K.I.D.S",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Circles",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Circles.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Complicated",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Complicated.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Blue World",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Blue+World.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Good News",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Good+News.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "I Can See",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+I+Can+See.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Everybody",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Everybody.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Woods",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Woods.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Hand Me Downs",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Hand+Me+Downs.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "That's On Me",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+That's+On+Me.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Hands",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Hands.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Surf",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Surf+(Lyrics).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Once A Day",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Once+A+Day+(LYRICS).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Right",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Right+(Lyrics).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Floating",
-      "description": "Circles is the sixth and final studio album by American rapper and singer Mac Miller.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Floating+(Lyrics).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg",
-      "album": "Circles",
-      "owner": "Mac Miller"
-    },
-    {
-      "title": "Entergalactic Theme",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Entergalactic+Theme+(EXTENDED+INTRO).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "New Mode",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+New+Mode.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Do What I Want",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Do+What+I+Want.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Angel",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Angel.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Ignite The Love",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Ignite+The+Love.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "In Love",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+In+Love+_+Entergalactic.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Willing to Trust",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Willing+To+Trust.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Cant Believe it",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+CAN'T+BELIEVE+IT+(ft.+2+Chainz)+(Lyrics).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Livin My Truth",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+LIVIN'+MY+TRUTH+(Lyrics).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Maybe So",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+Maybe+So+(Lyrics).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Cant Shake Her",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+ft+Ty+Dolla+Sign+-+Can't+Shake+Her+(Lyrics).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Shes Lookin for Me",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+She's+Lookin+For+Me.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "My Drug",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+My+Drug.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Somewhere To Fly",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+Somewhere+To+Fly.mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    },
-    {
-      "title": "Burrow",
-      "description": "Entergalactic is the eighth studio album by American musician Kid Cudi.",
-      "url": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+Burrow+(Bonus+Track).mp3",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg",
-      "album": "Entergalactic",
-      "owner": "Kid Cudi"
-    }
   ],
-  "playlists": [
-    {
-      "name": "Chill",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg2.jpg",
-      "owner": "Demo-lition",
-      "songs": [
-        "My Way",
-        "Oracle",
-        "Papercut",
-        "One Step Closer",
-        "Foreword",
-        "Dont Stay",
-        "Coming Home",
-        "Better Man",
-        "K.I.D.S",
-        "Outside",
-        "Circles"
-      ]
-    },
-    {
-      "name": "Summer Nights",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg12.jpg",
-      "owner": "Demo-lition",
-      "songs": [
-        "Complicated",
-        "Blue World",
-        "Entergalactic Theme",
-        "New Mode",
-        "Diamonds",
-        "Oye Mamacita",
-        "With You",
-        "Points of Authority",
-        "Somewhere I Belong",
-        "Lying From You"
-      ]
-    },
-    {
-      "name": "Plug Away",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg13.jpg",
-      "owner": "Demo-lition",
-      "songs": [
-        "Brown Skin Girl",
-        "Smooth Sailin",
-        "Get Em Up",
-        "Nikes on My Feet",
-        "Good News",
-        "I Can See",
-        "Do What I Want",
-        "Angel",
-        "I Never Met A Woman",
-        "Roses"
-      ]
-    },
-    {
-      "name": "Smile",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg14.jpg",
-      "owner": "Los Lonley Boys",
-      "songs": [
-        "Crawling",
-        "Runaway",
-        "Easier to Run",
-        "Faint",
-        "Shine",
-        "Lisa Sawyer",
-        "Senior Skip Day",
-        "The Spins",
-        "Everybody",
-        "Woods"
-      ]
-    },
-    {
-      "name": "Drive",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg15.jpg",
-      "owner": "Los Lonley Boys",
-      "songs": [
-        "Ignite The Love",
-        "In Love",
-        "Texican Style",
-        "One More Day",
-        "By Myself",
-        "In The End",
-        "Hit the Floor",
-        "Figure",
-        "Flowers",
-        "Pull Away"
-      ]
-    },
-    {
-      "name": "Take A Hike",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg10.jpeg",
-      "owner": "Los Lonley Boys",
-      "songs": [
-        "Dont Mind If I Do",
-        "Paper Route",
-        "Hand Me Downs",
-        "That's On Me",
-        "Willing to Trust",
-        "Cant Believe it",
-        "Memories",
-        "My Loneliness",
-        "A Place for my Head",
-        "Forgotten"
-      ]
-    },
-    {
-      "name": "China Town",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg8.jpg",
-      "owner": "Mac Miller",
-      "songs": [
-        "Breaking the Habit",
-        "From the Inside",
-        "Twistin & Groovin",
-        "River",
-        "Good Evening",
-        "Ride Around",
-        "Hands",
-        "Surf",
-        "Livin My Truth",
-        "Maybe So"
-      ]
-    },
-    {
-      "name": "Game Away",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg6.jpg",
-      "owner": "Mac Miller",
-      "songs": [
-        "Outlaws",
-        "Home",
-        "Cure For the Itch",
-        "Pushing Me Away",
-        "Nobodys Listening",
-        "Session",
-        "There She Goes",
-        "Daisy Mae",
-        "Knock Knock",
-        "Mad Flava, Heavy Flow"
-      ]
-    },
-    {
-      "name": "Weekend Hangout",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg4.jpg",
-      "owner": "Mac Miller",
-      "songs": [
-        "Once A Day",
-        "Right",
-        "Cant Shake Her",
-        "Shes Lookin for Me",
-        "Living My Life",
-        "Numb",
-        "Mississippi Kisses",
-        "Here In My Arms",
-        "Outta Line",
-        "Kool Aid & Frozen Pizza"
-      ]
-    },
-    {
-      "name": "Lonely Adventure",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg5.jpg",
-      "owner": "Leon Bridges",
-      "songs": [
-        "All I Want is You",
-        "Poppy",
-        "Face in the Crowd",
-        "Ayye",
-        "Back in the Day",
-        "Floating",
-        "My Drug",
-        "Somewhere To Fly",
-        "Burrow",
-        "I Never Met A Woman"
-      ]
-    },
-    {
-      "name": "Beach Vibes",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg7.jfif",
-      "owner": "Leon Bridges",
-      "songs": [
-        "Forgotten",
-        "From the Inside",
-        "Brown Skin Girl",
-        "Good Evening",
-        "Outside",
-        "Nikes on My Feet",
-        "Circles",
-        "Back in the Day",
-        "Hand Me Downs",
-        "Once A Day"
-      ]
-    },
-    {
-      "name": "Deep Thoughts",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg3.jpg",
-      "owner": "Leon Bridges",
-      "songs": [
-        "Entergalactic Theme",
-        "Willing to Trust",
-        "Livin My Truth",
-        "Texican Style",
-        "Foreword",
-        "Easier to Run",
-        "Nobodys Listening",
-        "Smooth Sailin",
-        "Outta Line",
-        "Get Em Up"
-      ]
-    },
-    {
-      "name": "Study Away",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg1.jpg",
-      "owner": "Kid Cudi",
-      "songs": [
-        "Paper Route",
-        "Oracle",
-        "Memories",
-        "Home",
-        "The Spins",
-        "Faint",
-        "Shine",
-        "In Love",
-        "Floating",
-        "Crawling"
-      ]
-    },
-    {
-      "name": "The Future",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg9.jpg",
-      "owner": "Kid Cudi",
-      "songs": [
-        "Numb",
-        "River",
-        "Senior Skip Day",
-        "Poppy",
-        "Woods",
-        "Do What I Want",
-        "My Drug",
-        "Burrow",
-        "Points of Authority",
-        "Dont Stay"
-      ]
-    },
-    {
-      "name": "Lunch Time",
-      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg11.jpg",
-      "owner": "Kid Cudi",
-      "songs": [
-        "Session",
-        "Twistin & Groovin",
-        "All I Want is You",
-        "Everybody",
-        "New Mode",
-        "Shes Lookin for Me",
-        "Runaway",
-        "Lying From You",
-        "Coming Home",
-        "There She Goes"
-      ]
-    }
-  ],
-  "comments": [
-    {
-      "body": "This is a comment for song 1",
-      "song": "My Way",
-      "author": "Demo-lition"
-    },
-    {
-      "body": "This is a comment for song 2",
-      "song": "Oracle",
-      "author": "Los Lonley Boys"
-    }
+
+  comments: [
+    { author: 'Demo-lition', song: 'My Way', body: 'This is a comment for song 1' },
+    { author: 'Los Lonley Boys', song: 'Oracle', body: 'This is a comment for song 2' },
   ]
 };

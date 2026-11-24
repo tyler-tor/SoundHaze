@@ -1,0 +1,1047 @@
+{
+  "_about": [
+    "Seed media for SoundHaze: every audio file, album/playlist cover and avatar the demo data uses, with its S3 key under seed/.",
+    "With MEDIA_BASE_URL set (production), the app uses MEDIA_BASE_URL + '/' + key. Without it (local development) it uses legacyUrl, the URL the data used before.",
+    "'source' is where the free-to-use file comes from and 'license' its license; both are empty until the media is chosen. The infra repo builds the media pack from this file: download each 'source', convert it if needed, and upload it to the media bucket at 'key' with 'contentType'.",
+    "Keys never change once uploaded (CloudFront caches them for a year). Add new files with the next free number; 'npm run seed:manifest' adds new keys from db/seed-data.js and 'npm test' checks the two files agree."
+  ],
+  "version": 1,
+  "audio": [
+    {
+      "key": "seed/audio/song-001.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: My Way (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/01+My+Way.m4a"
+    },
+    {
+      "key": "seed/audio/song-002.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Oracle (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/02+%C3%93rale.m4a"
+    },
+    {
+      "key": "seed/audio/song-003.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Diamonds (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/03+Diamonds.m4a"
+    },
+    {
+      "key": "seed/audio/song-004.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Oye Mamacita (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/04+Oye+Mamacita.m4a"
+    },
+    {
+      "key": "seed/audio/song-005.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: I Never Met A Woman (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/05+I+Never+Met+A+Woman.m4a"
+    },
+    {
+      "key": "seed/audio/song-006.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Roses (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/06+Roses.m4a"
+    },
+    {
+      "key": "seed/audio/song-007.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Texican Style (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/07+Texican+Style.m4a"
+    },
+    {
+      "key": "seed/audio/song-008.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: One More Day (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/08+One+More+Day.m4a"
+    },
+    {
+      "key": "seed/audio/song-009.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Memories (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/09+Memories.m4a"
+    },
+    {
+      "key": "seed/audio/song-010.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: My Loneliness (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/10+My+Loneliness.m4a"
+    },
+    {
+      "key": "seed/audio/song-011.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Outlaws (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/11+Outlaws.m4a"
+    },
+    {
+      "key": "seed/audio/song-012.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Home (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/12+Home.m4a"
+    },
+    {
+      "key": "seed/audio/song-013.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Living My Life (Sacred)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Los+Lonely+Boys/Sacred/13+Living+My+Life.m4a"
+    },
+    {
+      "key": "seed/audio/song-014.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Papercut (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/01+Papercut.m4a"
+    },
+    {
+      "key": "seed/audio/song-015.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: One Step Closer (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/02+One+Step+Closer.m4a"
+    },
+    {
+      "key": "seed/audio/song-016.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: With You (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/03+With+You.m4a"
+    },
+    {
+      "key": "seed/audio/song-017.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Points of Authority (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/04+Points+Of+Authority.m4a"
+    },
+    {
+      "key": "seed/audio/song-018.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Crawling (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/05+Crawling.m4a"
+    },
+    {
+      "key": "seed/audio/song-019.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Runaway (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/06+Runaway.m4a"
+    },
+    {
+      "key": "seed/audio/song-020.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: By Myself (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/07+By+Myself.m4a"
+    },
+    {
+      "key": "seed/audio/song-021.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: In The End (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/08+In+The+End.m4a"
+    },
+    {
+      "key": "seed/audio/song-022.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: A Place for my Head (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/09+A+Place+For+My+Head.m4a"
+    },
+    {
+      "key": "seed/audio/song-023.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Forgotten (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/10+Forgotten.m4a"
+    },
+    {
+      "key": "seed/audio/song-024.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Cure For the Itch (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/11+Cure+For+The+Itch.m4a"
+    },
+    {
+      "key": "seed/audio/song-025.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Pushing Me Away (Hyrbrid Theory)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Hybrid+Theory/12+Pushing+Me+Away.m4a"
+    },
+    {
+      "key": "seed/audio/song-026.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Foreword (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/01+Foreword.m4a"
+    },
+    {
+      "key": "seed/audio/song-027.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Dont Stay (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/02+Don't+Stay.m4a"
+    },
+    {
+      "key": "seed/audio/song-028.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Somewhere I Belong (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/03+Somewhere+I+Belong.m4a"
+    },
+    {
+      "key": "seed/audio/song-029.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Lying From You (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/04+Lying+From+You.m4a"
+    },
+    {
+      "key": "seed/audio/song-030.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Hit the Floor (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/05+Hit+The+Floor.m4a"
+    },
+    {
+      "key": "seed/audio/song-031.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Easier to Run (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/06+Easier+To+Run.m4a"
+    },
+    {
+      "key": "seed/audio/song-032.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Faint (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/07+Faint.m4a"
+    },
+    {
+      "key": "seed/audio/song-033.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Figure (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/09+Breaking+The+Habit.m4a"
+    },
+    {
+      "key": "seed/audio/song-034.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Breaking the Habit (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/08+Figure.09.m4a"
+    },
+    {
+      "key": "seed/audio/song-035.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: From the Inside (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/10+From+The+Inside.m4a"
+    },
+    {
+      "key": "seed/audio/song-036.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Nobodys Listening (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/11+Nobody's+Listening.m4a"
+    },
+    {
+      "key": "seed/audio/song-037.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Session (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/12+Session.m4a"
+    },
+    {
+      "key": "seed/audio/song-038.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Numb (Meteora)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin+Park/Meteora/13+Numb.m4a"
+    },
+    {
+      "key": "seed/audio/song-039.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Coming Home (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Coming+Home.mp3"
+    },
+    {
+      "key": "seed/audio/song-040.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Better Man (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Better+Man.mp3"
+    },
+    {
+      "key": "seed/audio/song-041.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Brown Skin Girl (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Brown+Skin+Girl.mp3"
+    },
+    {
+      "key": "seed/audio/song-042.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Smooth Sailin (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Smooth+Sailin'.mp3"
+    },
+    {
+      "key": "seed/audio/song-043.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Shine (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Shine.mp3"
+    },
+    {
+      "key": "seed/audio/song-044.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Lisa Sawyer (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Lisa+Sawyer.mp3"
+    },
+    {
+      "key": "seed/audio/song-045.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Flowers (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Flowers.mp3"
+    },
+    {
+      "key": "seed/audio/song-046.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Pull Away (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Pull+Away.mp3"
+    },
+    {
+      "key": "seed/audio/song-047.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Twistin & Groovin (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/Twistin'+%26+Groovin'.mp3"
+    },
+    {
+      "key": "seed/audio/song-048.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: River (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Leon+Bridges/Coming+Home+(Deluxe)/Leon+Bridges/River.mp3"
+    },
+    {
+      "key": "seed/audio/song-049.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: There She Goes (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/There+She+Goes.mp3"
+    },
+    {
+      "key": "seed/audio/song-050.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Daisy Mae (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Daisy+Mae.mp3"
+    },
+    {
+      "key": "seed/audio/song-051.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Mississippi Kisses (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mississippi+Kisses.mp3"
+    },
+    {
+      "key": "seed/audio/song-052.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Here In My Arms (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Here+In+My+Arms.mp3"
+    },
+    {
+      "key": "seed/audio/song-053.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Outta Line (Coming Home)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Outta+Line.mp3"
+    },
+    {
+      "key": "seed/audio/song-054.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: K.I.D.S (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Kickin+Incredibly+Dope+Shit+(Intro)+(Prod.+DT+Spacely).mp3"
+    },
+    {
+      "key": "seed/audio/song-055.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Outside (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Outside+(Prod.+Sayez).mp3"
+    },
+    {
+      "key": "seed/audio/song-056.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Get Em Up (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Get+Em+Up+(Prod.+93'+P.).mp3"
+    },
+    {
+      "key": "seed/audio/song-057.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Nikes on My Feet (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Nikes+on+my+Feet+(Music+%2B+Lyrics).mp3"
+    },
+    {
+      "key": "seed/audio/song-058.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Senior Skip Day (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Senior+Skip+Day.mp3"
+    },
+    {
+      "key": "seed/audio/song-059.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: The Spins (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/The+Spins+(Prod.+B+%5Bdot%5D+Jay).mp3"
+    },
+    {
+      "key": "seed/audio/song-060.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Dont Mind If I Do (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Don't+Mind+If+I+Do.mp3"
+    },
+    {
+      "key": "seed/audio/song-061.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Paper Route (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Paper+Route+ft.+Chevy+Woods+(Prod.+Sayez).mp3"
+    },
+    {
+      "key": "seed/audio/song-062.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Good Evening (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+miller+-+good+evening.mp3"
+    },
+    {
+      "key": "seed/audio/song-063.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Ride Around (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Ride+Around.mp3"
+    },
+    {
+      "key": "seed/audio/song-064.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Knock Knock (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Knock+Knock.mp3"
+    },
+    {
+      "key": "seed/audio/song-065.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Mad Flava, Heavy Flow (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Mad+Flava+Heavy+Flow.mp3"
+    },
+    {
+      "key": "seed/audio/song-066.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Kool Aid & Frozen Pizza (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Mac+Miller+-+Kool+Aid+And+Frozen+Pizza.mp3"
+    },
+    {
+      "key": "seed/audio/song-067.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: All I Want is You (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/All+I+Want+Is+You+(Prod.+Willis+Beats).mp3"
+    },
+    {
+      "key": "seed/audio/song-068.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Poppy (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/send/Poppy+(Prod.+Black+Diamond).mp3"
+    },
+    {
+      "key": "seed/audio/song-069.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Face in the Crowd (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Face+In+The+Crowd.mp3"
+    },
+    {
+      "key": "seed/audio/song-070.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Ayye (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Ayye+(Prod.+ID+Labs).mp3"
+    },
+    {
+      "key": "seed/audio/song-071.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Back in the Day (K.I.D.S)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Back+In+The+Day+(Prod.+Will+Brown).mp3"
+    },
+    {
+      "key": "seed/audio/song-072.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Circles (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Circles.mp3"
+    },
+    {
+      "key": "seed/audio/song-073.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Complicated (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Complicated.mp3"
+    },
+    {
+      "key": "seed/audio/song-074.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Blue World (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Blue+World.mp3"
+    },
+    {
+      "key": "seed/audio/song-075.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Good News (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Good+News.mp3"
+    },
+    {
+      "key": "seed/audio/song-076.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: I Can See (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+I+Can+See.mp3"
+    },
+    {
+      "key": "seed/audio/song-077.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Everybody (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Everybody.mp3"
+    },
+    {
+      "key": "seed/audio/song-078.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Woods (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Woods.mp3"
+    },
+    {
+      "key": "seed/audio/song-079.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Hand Me Downs (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Hand+Me+Downs.mp3"
+    },
+    {
+      "key": "seed/audio/song-080.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: That's On Me (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+That's+On+Me.mp3"
+    },
+    {
+      "key": "seed/audio/song-081.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Hands (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Hands.mp3"
+    },
+    {
+      "key": "seed/audio/song-082.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Surf (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Surf+(Lyrics).mp3"
+    },
+    {
+      "key": "seed/audio/song-083.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Once A Day (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Once+A+Day+(LYRICS).mp3"
+    },
+    {
+      "key": "seed/audio/song-084.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Right (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Mac+Miller+-+Right+(Lyrics).mp3"
+    },
+    {
+      "key": "seed/audio/song-085.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Floating (Circles)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Mac+Miller+-+Floating+(Lyrics).mp3"
+    },
+    {
+      "key": "seed/audio/song-086.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Entergalactic Theme (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Entergalactic+Theme+(EXTENDED+INTRO).mp3"
+    },
+    {
+      "key": "seed/audio/song-087.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: New Mode (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+New+Mode.mp3"
+    },
+    {
+      "key": "seed/audio/song-088.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Do What I Want (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Do+What+I+Want.mp3"
+    },
+    {
+      "key": "seed/audio/song-089.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Angel (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Angel.mp3"
+    },
+    {
+      "key": "seed/audio/song-090.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Ignite The Love (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Ignite+The+Love.mp3"
+    },
+    {
+      "key": "seed/audio/song-091.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: In Love (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+In+Love+_+Entergalactic.mp3"
+    },
+    {
+      "key": "seed/audio/song-092.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Willing to Trust (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+Willing+To+Trust.mp3"
+    },
+    {
+      "key": "seed/audio/song-093.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Cant Believe it (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+CAN'T+BELIEVE+IT+(ft.+2+Chainz)+(Lyrics).mp3"
+    },
+    {
+      "key": "seed/audio/song-094.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Livin My Truth (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/send/Kid+Cudi+-+LIVIN'+MY+TRUTH+(Lyrics).mp3"
+    },
+    {
+      "key": "seed/audio/song-095.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Maybe So (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+Maybe+So+(Lyrics).mp3"
+    },
+    {
+      "key": "seed/audio/song-096.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Cant Shake Her (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+ft+Ty+Dolla+Sign+-+Can't+Shake+Her+(Lyrics).mp3"
+    },
+    {
+      "key": "seed/audio/song-097.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Shes Lookin for Me (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+She's+Lookin+For+Me.mp3"
+    },
+    {
+      "key": "seed/audio/song-098.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: My Drug (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+My+Drug.mp3"
+    },
+    {
+      "key": "seed/audio/song-099.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Somewhere To Fly (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+Somewhere+To+Fly.mp3"
+    },
+    {
+      "key": "seed/audio/song-100.mp3",
+      "contentType": "audio/mpeg",
+      "usedBy": "song: Burrow (Entergalactic)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Entergalactic/Kid+Cudi+-+Burrow+(Bonus+Track).mp3"
+    }
+  ],
+  "covers": [
+    {
+      "key": "seed/covers/album-01.webp",
+      "contentType": "image/webp",
+      "usedBy": "album: Sacred",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Sacred.jpg"
+    },
+    {
+      "key": "seed/covers/album-02.webp",
+      "contentType": "image/webp",
+      "usedBy": "album: Hyrbrid Theory",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/HyrbridTheory.jpg"
+    },
+    {
+      "key": "seed/covers/album-03.webp",
+      "contentType": "image/webp",
+      "usedBy": "album: Meteora",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Linkin_Park_Meteora_Album_Cover.jpg"
+    },
+    {
+      "key": "seed/covers/album-04.webp",
+      "contentType": "image/webp",
+      "usedBy": "album: Coming Home",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Coming_Home_Leon_Bridges.jpg"
+    },
+    {
+      "key": "seed/covers/album-05.webp",
+      "contentType": "image/webp",
+      "usedBy": "album: K.I.D.S",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_K.I.D.S._cover_art.jpg"
+    },
+    {
+      "key": "seed/covers/album-06.webp",
+      "contentType": "image/webp",
+      "usedBy": "album: Circles",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Mac_Miller_-_Circles.jpg"
+    },
+    {
+      "key": "seed/covers/album-07.webp",
+      "contentType": "image/webp",
+      "usedBy": "album: Entergalactic",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/Kid_Cudi_-_Entergalactic.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-01.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Chill (Demo-lition)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg2.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-02.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Summer Nights (Demo-lition)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg12.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-03.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Plug Away (Demo-lition)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg13.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-04.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Smile (Los Lonley Boys)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg14.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-05.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Drive (Los Lonley Boys)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg15.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-06.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Take A Hike (Los Lonley Boys)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg10.jpeg"
+    },
+    {
+      "key": "seed/covers/playlist-07.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: China Town (Mac Miller)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg8.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-08.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Game Away (Mac Miller)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg6.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-09.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Weekend Hangout (Mac Miller)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg4.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-10.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Lonely Adventure (Leon Bridges)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg5.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-11.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Beach Vibes (Leon Bridges)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg7.jfif"
+    },
+    {
+      "key": "seed/covers/playlist-12.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Deep Thoughts (Leon Bridges)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg3.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-13.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Study Away (Kid Cudi)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg1.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-14.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: The Future (Kid Cudi)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg9.jpg"
+    },
+    {
+      "key": "seed/covers/playlist-15.webp",
+      "contentType": "image/webp",
+      "usedBy": "playlist: Lunch Time (Kid Cudi)",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/playlistimages/playlistimg11.jpg"
+    }
+  ],
+  "avatars": [
+    {
+      "key": "seed/avatars/user-01.webp",
+      "contentType": "image/webp",
+      "usedBy": "user: Demo-lition",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-4.jpg"
+    },
+    {
+      "key": "seed/avatars/user-02.webp",
+      "contentType": "image/webp",
+      "usedBy": "user: Los Lonley Boys",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-7.jpg"
+    },
+    {
+      "key": "seed/avatars/user-03.webp",
+      "contentType": "image/webp",
+      "usedBy": "user: Mac Miller",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-8.jpg"
+    },
+    {
+      "key": "seed/avatars/user-04.webp",
+      "contentType": "image/webp",
+      "usedBy": "user: Leon Bridges",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-5.jpg"
+    },
+    {
+      "key": "seed/avatars/user-05.webp",
+      "contentType": "image/webp",
+      "usedBy": "user: Kid Cudi",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-6.jpg"
+    },
+    {
+      "key": "seed/avatars/user-06.webp",
+      "contentType": "image/webp",
+      "usedBy": "user: JohnSmith",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-4.jpg"
+    },
+    {
+      "key": "seed/avatars/user-07.webp",
+      "contentType": "image/webp",
+      "usedBy": "user: JaneDoe",
+      "source": "",
+      "license": "",
+      "legacyUrl": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-5.jpg"
+    }
+  ]
+}
