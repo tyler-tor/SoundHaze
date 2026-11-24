@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 // file in frontend/public, so it is served by the frontend itself. Set
 // DEFAULT_AVATAR_URL to use a different image (for example one on S3/CloudFront).
 const { defaultAvatarUrl: DEFAULT_AVATAR_URL } = require('../../config');
+const { isDemoUsername } = require('../demo');
 
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
@@ -117,10 +118,32 @@ module.exports = (sequelize, DataTypes) => {
       get() {
         return this.getDataValue('previewImage') || DEFAULT_AVATAR_URL;
       }
+    },
+    // True for the shared demo account, so the frontend can show the
+    // "demo data resets nightly" notice. Not stored in the database.
+    isDemo: {
+      type: DataTypes.VIRTUAL,
+      get() {
+        return isDemoUsername(this.getDataValue('username'));
+      }
     }
   }, {
     sequelize,
     modelName: 'User',
+    hooks: {
+      // The demo account is shared by every visitor and restored nightly;
+      // nothing may delete it (there is no delete-account route today, this
+      // guards any future one).
+      beforeDestroy(user) {
+        if (isDemoUsername(user.username)) {
+          const err = new Error('The demo account cannot be deleted.');
+          err.status = 403;
+          err.title = 'Forbidden';
+          err.errors = ['The demo account cannot be deleted.'];
+          throw err;
+        }
+      }
+    },
     defaultScope: {
       attributes: {
         exclude: ['hashedPassword', 'createdAt', 'updatedAt']
@@ -137,12 +160,12 @@ module.exports = (sequelize, DataTypes) => {
       // used by public endpoints (artists, album/song/playlist details).
       includedArtist: {
         attributes: {
-          exclude: ['updatedAt', 'createdAt', 'hashedPassword', 'email']
+          exclude: ['updatedAt', 'createdAt', 'hashedPassword', 'email', 'isDemo']
         }
       },
       includedInComment: {
         attributes: {
-          exclude: ['updatedAt', 'createdAt', 'hashedPassword', 'email', 'firstName', 'lastName']
+          exclude: ['updatedAt', 'createdAt', 'hashedPassword', 'email', 'firstName', 'lastName', 'isDemo']
         }
       }
     }
