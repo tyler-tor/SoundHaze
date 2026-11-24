@@ -7,7 +7,7 @@ const { execFileSync } = require('child_process');
 const path = require('path');
 const { setupTestDb, backendDir } = require('./helpers/db');
 
-const { loadSeed, validateSeed, readManifest } = require('../db/seed');
+const { loadSeed, validateSeed, readManifest, seedPasswordFor } = require('../db/seed');
 const seedData = require('../db/seed-data');
 
 test('seed data and media manifest agree, with no problems', () => {
@@ -69,4 +69,24 @@ test('seeder fills an empty database once, then skips', async () => {
     await models.sequelize.close();
     db.cleanup();
   }
+});
+
+test('production seeding: random passwords for everyone except the demo user', () => {
+  const demoUsername = 'Demo-lition';
+  const users = seedData.users;
+  const demo = users.find((u) => u.username === demoUsername);
+  const others = users.filter((u) => u !== demo);
+  assert.ok(demo && others.length);
+
+  assert.equal(seedPasswordFor(demo, { isProduction: true, demoUsername }), 'password');
+  const first = others.map((u) => seedPasswordFor(u, { isProduction: true, demoUsername }));
+  const second = others.map((u) => seedPasswordFor(u, { isProduction: true, demoUsername }));
+  others.forEach((u, i) => {
+    assert.notEqual(first[i], u.password, `${u.username} must not keep the seed password`);
+    assert.ok(first[i].length >= 40, 'long random password');
+    assert.notEqual(first[i], second[i], 'a new random password each time');
+  });
+
+  // Development and tests keep the seed passwords, so every seed user can log in.
+  for (const u of users) assert.equal(seedPasswordFor(u, { isProduction: false, demoUsername }), u.password);
 });

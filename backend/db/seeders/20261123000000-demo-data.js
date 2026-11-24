@@ -14,7 +14,8 @@
 'use strict';
 
 const bcrypt = require('bcryptjs');
-const { loadSeed } = require('../seed');
+const { loadSeed, seedPasswordFor } = require('../seed');
+const { isProduction } = require('../../config');
 const { DEMO_USERNAME } = require('../demo');
 const { assertNotProduction } = require('../safety');
 
@@ -65,11 +66,12 @@ module.exports = {
         return;
       }
 
-      // Users
+      // Users. In production only the demo user keeps its known password;
+      // the other seed users get random ones (see seedPasswordFor).
       await queryInterface.bulkInsert(table('Users'), data.users.map((u) => ({
         username: u.username,
         email: u.email,
-        hashedPassword: bcrypt.hashSync(u.password),
+        hashedPassword: bcrypt.hashSync(seedPasswordFor(u, { isProduction, demoUsername: DEMO_USERNAME })),
         previewImage: u.previewImage
       })), { transaction });
       const userIds = await idMap(queryInterface, 'Users', ['username'],
