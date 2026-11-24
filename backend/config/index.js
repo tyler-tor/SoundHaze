@@ -112,7 +112,7 @@ if (mediaBaseUrlRaw && !/^https?:\/\//.test(mediaBaseUrlRaw)) {
 const config = {
     environment,
     isProduction,
-    port: int('PORT', 5000, { min: 1, max: 65535 }),
+    port: int('PORT', 8000, { min: 1, max: 65535 }),
     database,
     // Kept for older code that reads config.dbFile.
     dbFile: database.sqliteFile,

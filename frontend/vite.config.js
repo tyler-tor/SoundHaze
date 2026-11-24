@@ -6,7 +6,8 @@ export default defineConfig(({ mode }) => {
   // Reads frontend/.env, .env.local, .env.<mode> (all optional).
   // Only VITE_* variables are exposed to the browser code (import.meta.env.VITE_*).
   const env = loadEnv(mode, process.cwd(), '');
-  // Where the dev server forwards /api requests. Default: the backend on port 5000.
+  // Where the dev server forwards /api requests. Default: the backend on port
+  // 8000 (its default PORT). Override with VITE_BACKEND_URL in frontend/.env.local.
   const backendUrl = env.VITE_BACKEND_URL || 'http://localhost:8000';
 
   return {
