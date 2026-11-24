@@ -1,0 +1,99 @@
+# Local development with Docker. Production does not use this file: the
+# shared EC2 runs the image from the infra repo's compose file, with RDS as
+# the database.
+#
+#   cp backend/.env.example backend/.env   once (gives the API a JWT_SECRET)
+#   docker compose up --build              API on http://localhost:8000 with SQLite
+#   docker compose up --build api-pg       same API, but on PostgreSQL 17 ("prod-like")
+#   cd frontend && npm run dev             frontend on http://localhost:3000 (proxies /api to :8000)
+#
+# Run ONE of the two API services at a time: both use port 8000. Naming
+# api-pg on the command line turns on the "postgres" profile, which also
+# starts the db service. After changing backend/package.json, rebuild with
+# --build. Never add -v to `docker compose down` unless you want to delete
+# the local databases (the named volumes below).
+name: soundhaze
+
+x-api: &api
+  build:
+    context: ./backend
+    # The dev stage has every dependency, including sqlite3.
+    target: dev
+  image: soundhaze-api:dev
+  # backend/.env (if it exists) is loaded first; `environment` below wins.
+  env_file:
+    - path: ./backend/.env
+      required: false
+  # node --watch restarts the server when a file changes. The code is
+  # bind-mounted read-only, so edits on your Mac apply without a rebuild.
+  command: ["node", "--watch", "bin/www"]
+  ports:
+    - "127.0.0.1:8000:8000"
+  volumes:
+    - ./backend/app.js:/app/app.js:ro
+    - ./backend/awsS3.js:/app/awsS3.js:ro
+    - ./backend/bin:/app/bin:ro
+    - ./backend/config:/app/config:ro
+    - ./backend/db:/app/db:ro
+    - ./backend/routes:/app/routes:ro
+    - ./backend/scripts:/app/scripts:ro
+    - ./backend/utils:/app/utils:ro
+    # Uploads from the container: uncomment, and set AWS_PROFILE and
+    # S3_BUCKET in backend/.env (then run `aws sso login` on your Mac).
+    # - ~/.aws:/home/node/.aws:ro
+    # SQLite database file for the `api` service (unused by api-pg).
+    - api-data:/data
+
+x-api-env: &api-env
+  NODE_ENV: development
+  PORT: "8000"
+  # entrypoint.sh: apply migrations, then seed if the database is empty.
+  RUN_MIGRATIONS: "1"
+  SEED_ON_START: "1"
+  # The frontend runs on Vite (:3000); the API container serves only /api.
+  SERVE_FRONTEND: "false"
+  DB_LOGGING: "false"
+
+services:
+  api:
+    <<: *api
+    environment:
+      <<: *api-env
+      DB_FILE: /data/soundhaze-dev.db
+
+  api-pg:
+    <<: *api
+    profiles: [postgres]
+    environment:
+      <<: *api-env
+      DATABASE_URL: postgres://soundhaze:soundhaze@db:5432/soundhaze
+      DATABASE_SSLMODE: disable
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    # Keep the major version in step with the RDS instance (infra repo).
+    image: postgres:17-alpine
+    profiles: [postgres]
+    environment:
+      POSTGRES_DB: soundhaze
+      POSTGRES_USER: soundhaze
+      # Local-only throwaway password; production uses RDS credentials.
+      POSTGRES_PASSWORD: soundhaze
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    # 5434 on your Mac, so it clashes neither with a local Postgres (5432)
+    # nor with PostPix's compose database (5433).
+    # Connect a GUI with: postgres://soundhaze:soundhaze@localhost:5434/soundhaze
+    ports:
+      - "127.0.0.1:5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U soundhaze -d soundhaze"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  api-data:
+  pg-data:

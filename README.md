@@ -26,6 +26,9 @@ Rum the App on your local environment by using two different terminals one being
 ![image](https://user-images.githubusercontent.com/93111660/189495321-e500cf84-f4ac-496b-929d-b48971624d12.png)
 in both folders.
 
+### Or run the backend with Docker
+`cp backend/.env.example backend/.env`, then `docker compose up --build` starts the API on http://localhost:8000 with SQLite (`docker compose up --build api-pg` uses PostgreSQL 17 instead). Run the frontend with `npm run dev` in `frontend/` as usual. See the comments at the top of `docker-compose.yml`.
+
 Live link: https://tylers-soundcloud-project.herokuapp.com/
 
 ## Splash page view:
