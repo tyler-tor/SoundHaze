@@ -5,6 +5,7 @@ const { check, query, matchedData } = require('express-validator');
 const { handleValidationErrors, validateIdParam } = require('../../utils/validation');
 const { requireOwner } = require('../../utils/ownership');
 const { pick } = require('../../utils/pick');
+const { SONG_TITLE_TAKEN, saveWithUniqueTitle } = require('../../utils/uniqueTitle');
 
 const router = express.Router();
 router.param('songId', validateIdParam);
@@ -136,7 +137,10 @@ router.put('/:songId', requireAuth, requireOwner(Song, 'songId'), validateSongUp
 
     // Only these fields can be edited. previewImage is included because the
     // Update Song form lets the owner change the cover image.
-    await song.update(pick(req.body, ['title', 'description', 'previewImage']));
+    await saveWithUniqueTitle(
+        () => song.update(pick(req.body, ['title', 'description', 'previewImage'])),
+        SONG_TITLE_TAKEN
+    );
     return res.json(song)
 })
 

@@ -52,7 +52,7 @@ module.exports =
       "username": "JaneDoe",
       "email": "jane.doe@gmail.com",
       "password": "JanesPassword",
-      "previewImage": "imahttps://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-5.jpggeurl"
+      "previewImage": "https://soundcloud-bucket.s3.us-west-2.amazonaws.com/propic-5.jpg"
     }
   ],
   "albums": [

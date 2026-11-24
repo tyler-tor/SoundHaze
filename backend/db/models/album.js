@@ -44,6 +44,8 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'Album',
+    // A user cannot have two albums with the same title (other users can).
+    indexes: [{ name: 'albums_user_id_title', unique: true, fields: ['userId', 'title'] }],
     scopes: {
       includedAlbum: {
         attributes: {

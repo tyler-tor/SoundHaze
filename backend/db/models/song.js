@@ -67,6 +67,8 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'Song',
+    // Song titles are unique within one album (not across the site).
+    indexes: [{ name: 'songs_album_id_title', unique: true, fields: ['albumId', 'title'] }],
     scopes: {
       noPlaylistSong: {
         attributes: {

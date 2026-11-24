@@ -6,6 +6,7 @@ const { handleValidationErrors, validateIdParam } = require('../../utils/validat
 const {singlePublicFileUpload, singleMulterUpload} = require('../../awsS3')
 const { requireOwner } = require('../../utils/ownership');
 const { pick } = require('../../utils/pick');
+const { ALBUM_TITLE_TAKEN, SONG_TITLE_TAKEN, conflict, saveWithUniqueTitle } = require('../../utils/uniqueTitle');
 
 const router = express.Router();
 router.param('albumId', validateIdParam);
@@ -83,16 +84,21 @@ router.post('/:albumId/songs', requireAuth, requireOwner(Album, 'albumId'), sing
         err.status = 400;
         return next(err);
     }
+    // Check the title before uploading, so a duplicate does not leave an
+    // unused file in S3.
+    if (await Song.findOne({ where: { albumId: album.id, title } })) {
+        return next(conflict(SONG_TITLE_TAKEN));
+    }
     const url = await singlePublicFileUpload(req.file);
 
-    const song = await Song.create({
+    const song = await saveWithUniqueTitle(() => Song.create({
         title,
         description,
         url,
         previewImage: album.previewImage,
         albumId: album.id,
         userId: user.id
-    })
+    }), SONG_TITLE_TAKEN);
     return res.json(song)
 });
 
@@ -125,7 +131,7 @@ router.put('/:albumId', [requireAuth, requireOwner(Album, 'albumId'), validateAl
     // route uses), so accept it as an alias for previewImage.
     const updates = pick(req.body, ['title', 'description', 'previewImage']);
     if (req.body.imageUrl !== undefined) updates.previewImage = req.body.imageUrl;
-    await album.update(updates);
+    await saveWithUniqueTitle(() => album.update(updates), ALBUM_TITLE_TAKEN);
 
     return res.json(album)
 });
@@ -158,12 +164,12 @@ router.post('/', [requireAuth, validateAlbum], async(req, res, next) => {
     const { title, description, imageUrl } = req.body;
     const { user } = req;
 
-    const album = await Album.create({
+    const album = await saveWithUniqueTitle(() => Album.create({
         title,
         description,
         previewImage: imageUrl,
         userId: user.id
-    });
+    }), ALBUM_TITLE_TAKEN);
 
     return res.json(album)
 });
