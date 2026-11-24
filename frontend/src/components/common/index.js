@@ -5,3 +5,4 @@ export { default as usePageTitle } from './usePageTitle';
 export { default as useLoad } from './useLoad';
 export { ToastProvider, useToast } from './Toast';
 export { SkeletonGrid, SkeletonDetail, EmptyState, ErrorState } from './States';
+export { default as DemoNotice } from './DemoNotice';

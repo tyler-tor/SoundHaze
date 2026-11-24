@@ -15,6 +15,7 @@ import { myPlaylists, myAlbums } from './store/session';
 import DisplayAlbumInfo from './components/Albums/DisplayAlbumInfo';
 import DisplayPlaylistInfo from './components/Playlists/DisplayPlaylistInfo';
 import PageNotFound from './components/PageNotFound';
+import { DemoNotice } from './components/common';
 import './index.css'
 
 function App() {
@@ -44,6 +45,7 @@ function App() {
     <>
       <a href='#main' className='skip-link'>Skip to content</a>
       <Navigation isLoaded={isLoaded} />
+      {user?.isDemo && <DemoNotice />}
       <main id='main' tabIndex={-1}>
         {isLoaded && (
           // react-router v7 (S23): <Routes> picks the best match by itself, so

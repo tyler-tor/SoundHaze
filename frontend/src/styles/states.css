@@ -61,3 +61,40 @@
   cursor: pointer;
 }
 .toast-close:hover { background: rgb(255 255 255 / 0.1); }
+
+/* ---- Demo account notice (components/common/DemoNotice.jsx) --------------
+   A rose-tinted strip under the header. Contrast on the tinted background
+   (#382638): text 12.4:1, icon 5.7:1, white focus ring 14:1. */
+.demo-notice {
+  background: var(--surface-raised);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.demo-notice-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-2) var(--page-pad);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+.demo-notice-inner p { flex: 1; margin: 0; padding: var(--space-1) 0; }
+.demo-notice-icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--accent); }
+.demo-notice-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+.demo-notice-close:hover { background: rgb(255 255 255 / 0.1); }
+.demo-notice-close svg { width: 1.25rem; height: 1.25rem; }
