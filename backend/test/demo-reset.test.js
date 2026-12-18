@@ -93,7 +93,7 @@ test('on fresh seed data the reset changes nothing', async () => {
 
 test('dry run reports changes but saves nothing', async () => {
   const demo = await User.findOne({ where: { username: DEMO_USERNAME } });
-  const meteora = await Album.findOne({ where: { userId: demo.id, title: 'Meteora' } });
+  const meteora = await Album.findOne({ where: { userId: demo.id, title: 'Jazz Sampler' } });
   await meteora.update({ description: 'changed by a visitor' });
   const before = await demoState();
 
@@ -109,27 +109,26 @@ test('dry run reports changes but saves nothing', async () => {
 
 test('restores everything the demo user changed, and nothing of other users', async () => {
   const demo = await User.findOne({ where: { username: DEMO_USERNAME } });
-  const john = await User.findOne({ where: { username: 'JohnSmith' } });
-  const hybrid = await Album.findOne({ where: { userId: demo.id, title: 'Hyrbrid Theory' } });
-  const meteora = await Album.findOne({ where: { userId: demo.id, title: 'Meteora' } });
-  const papercut = await findSong('Papercut');
+  const john = await User.findOne({ where: { username: 'vinyl.marco' } });
+  const meteora = await Album.findOne({ where: { userId: demo.id, title: 'Jazz Sampler' } });
+  const papercut = await findSong('Night on the Docks - Sax');
   const papercutId = papercut.id;
-  const kidsSong = await findSong('K.I.D.S');
+  const kidsSong = await findSong('Backed Vibes Clean');
 
   // What visitors might do while logged in as the demo user:
-  await papercut.update({ title: 'Paper Cut (live)', description: 'edited' });
-  const closer = await findSong('One Step Closer');
-  const crawling = await findSong('Crawling');
+  await papercut.update({ title: 'Night on the Docks (live)', description: 'edited' });
+  const closer = await findSong('Dances and Dames');
+  const crawling = await findSong('AcidJazz');
   await closer.update({ title: 'tmp-swap' });
-  await crawling.update({ title: 'One Step Closer' });
-  await closer.update({ title: 'Crawling' }); // two titles swapped
-  await (await findSong('Numb')).destroy(); // a seed song deleted
-  await meteora.update({ title: 'Meteora (Deluxe)', previewImage: 'https://example.test/x.webp' });
+  await crawling.update({ title: 'Dances and Dames' });
+  await closer.update({ title: 'AcidJazz' }); // two titles swapped
+  await (await findSong('Off to Osaka')).destroy(); // a seed song deleted
+  await meteora.update({ title: 'Jazz Sampler (Deluxe)', previewImage: 'https://example.test/x.webp' });
   const mixtape = await Album.create({ title: 'My Mixtape', description: 'new', previewImage: 'https://example.test/m.webp', userId: demo.id });
   const fresh = await Song.create({ title: 'Fresh Track', description: 'new', url: 'https://example.test/fresh.mp3', previewImage: mixtape.previewImage, albumId: mixtape.id, userId: demo.id });
-  await (await Playlist.findOne({ where: { userId: demo.id, name: 'Summer Nights' } })).destroy();
-  await (await Playlist.findOne({ where: { userId: demo.id, name: 'Plug Away' } })).update({ name: 'Plugged' });
-  const chill = await Playlist.findOne({ where: { userId: demo.id, name: 'Chill' } });
+  await (await Playlist.findOne({ where: { userId: demo.id, name: 'Road Trip' } })).destroy();
+  await (await Playlist.findOne({ where: { userId: demo.id, name: 'Sunday Morning' } })).update({ name: 'Sunday Afternoon' });
+  const chill = await Playlist.findOne({ where: { userId: demo.id, name: 'Late Night Focus' } });
   await PlaylistSong.destroy({ where: { playlistId: chill.id, songId: kidsSong.id } });
   await PlaylistSong.create({ playlistId: chill.id, songId: fresh.id });
   const extra = await Playlist.create({ name: 'Extra', previewImage: 'https://example.test/e.webp', userId: demo.id });
@@ -157,8 +156,8 @@ test('restores everything the demo user changed, and nothing of other users', as
   assert.deepEqual(summary.warnings, []);
   assert.deepEqual(await demoState(), expectedDemoState(), 'demo data is back to the seed data');
 
-  // Seed songs that survived keep their id, so John's playlist still has Papercut.
-  assert.equal((await findSong('Papercut')).id, papercutId);
+  // Seed songs that survived keep their id, so Marco's playlist still has it.
+  assert.equal((await findSong('Night on the Docks - Sax')).id, papercutId);
 
   // Other users: identical, except the database's cascade for the song the
   // demo user had added (it was removed from John's playlist with its comments).
@@ -184,7 +183,7 @@ test('the demo account cannot be deleted, and is flagged isDemo', async () => {
 
   const me = (await User.getCurrentUserById(demo.id)).toJSON();
   assert.equal(me.isDemo, true);
-  const john = await User.findOne({ where: { username: 'JohnSmith' } });
+  const john = await User.findOne({ where: { username: 'vinyl.marco' } });
   assert.equal((await User.getCurrentUserById(john.id)).toJSON().isDemo, false);
   const artist = (await User.scope('includedArtist').findByPk(demo.id)).toJSON();
   assert.equal('isDemo' in artist, false, 'public artist data does not include it');

@@ -7,10 +7,8 @@
 // Media URL for a seed key (e.g. "seed/audio/song-001.mp3"):
 //   MEDIA_BASE_URL set    -> MEDIA_BASE_URL + "/" + key  (the files are in the
 //                            media bucket, served by CloudFront)
-//   MEDIA_BASE_URL unset  -> the manifest's legacyUrl (local development keeps
-//                            the URLs the data always had); for a newer entry
-//                            without one, its "source", else the bucket URL +
-//                            key, else "/media/" + key
+//   MEDIA_BASE_URL unset  -> the manifest's legacyUrl if an entry has one,
+//                            else the bucket URL + key, else "/media/" + key
 'use strict';
 
 const path = require('path');
@@ -60,13 +58,15 @@ const makeMediaUrl = (byKey, { mediaBaseUrl, mediaBaseUrlIsSet }) => {
     if (!entry) throw new Error(`Seed media key "${key}" is not in db/media-manifest.json (run npm run seed:manifest).`);
     if (mediaBaseUrlIsSet) return `${mediaBaseUrl}/${key}`;
     if (entry.legacyUrl) return entry.legacyUrl;
-    if (entry.source) return entry.source;
+    // ("source" is the page the file was downloaded from, not a playable
+    // file, so it is never used as a URL.)
     if (mediaBaseUrl) return `${mediaBaseUrl}/${key}`;
-    // New entry with no file yet: seed anyway, with a path that will work
-    // once MEDIA_BASE_URL is set and the file is uploaded.
+    // No bucket either (local development): seed anyway, with a path that
+    // works once MEDIA_BASE_URL is set.
     if (!warned) {
       warned = true;
-      console.warn(`Seed media "${key}" (and maybe others) has no legacyUrl or source yet: using /media/${key}.`);
+      console.warn(`Seed media "${key}" (and the rest) has no URL here: using /media/${key}. `
+        + 'Set MEDIA_BASE_URL (see .env.example) to play the seed music locally.');
     }
     return `/media/${key}`;
   };
@@ -95,8 +95,11 @@ const validateSeed = (data, manifest) => {
     for (const s of a.songs) {
       if (!(s.description || a.songDescription)) problems.push(`Song "${s.title}" has no description`);
       if (s.title.length > 30) problems.push(`Song "${s.title}" is longer than 30 characters`);
+      const d = s.description || a.songDescription || '';
+      if (d.length > 256) problems.push(`Song "${s.title}": description is longer than 256 characters`);
     }
     if (a.title.length > 30) problems.push(`Album "${a.title}" is longer than 30 characters`);
+    if ((a.description || '').length > 256) problems.push(`Album "${a.title}": description is longer than 256 characters`);
   }
   for (const p of data.playlists) {
     if (!users.has(p.owner)) problems.push(`Playlist "${p.name}": unknown owner "${p.owner}"`);

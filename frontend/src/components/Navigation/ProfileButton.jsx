@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import * as sessionActions from '../../store/session';
 import { Cover } from '../common';
 import './Navigation.css';
@@ -58,6 +58,7 @@ const ProfileButton = ({ user }) => {
             {showMenu && (
                 <div className='profile-dropdown'>
                     <p className='profile-username'>Signed in as {user.username}</p>
+                    <Link to='/settings' className='menu-btn' onClick={() => setShowMenu(false)}>Account settings</Link>
                     <button type='button' onClick={logout} className='menu-btn'>Log out</button>
                 </div>
             )}

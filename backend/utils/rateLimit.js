@@ -24,5 +24,8 @@ const makeAuthLimiter = () => rateLimit({
 
 const loginLimiter = makeAuthLimiter();
 const signupLimiter = makeAuthLimiter();
+// Settings page actions that check the password (change password, delete
+// account), so they can't be used to guess it either.
+const passwordCheckLimiter = makeAuthLimiter();
 
-module.exports = { loginLimiter, signupLimiter };
+module.exports = { loginLimiter, signupLimiter, passwordCheckLimiter };

@@ -9,6 +9,7 @@ const artistRouter = require('./artist');
 const commentRouter = require('./comment');
 const playlistRouter = require('./playlist');
 const imagesRouter = require('./images');
+const accountRouter = require('./account');
 
 router.use(restoreUser);
 router.use('/session', sessionRouter);
@@ -20,5 +21,6 @@ router.use('/artists', artistRouter);
 router.use('/comments', commentRouter);
 router.use('/playlists', playlistRouter);
 router.use('/images', imagesRouter);
+router.use('/account', accountRouter);
 
 module.exports = router;

@@ -229,6 +229,9 @@ input[type='file']::file-selector-button {
 .cover {
   display: block;
   width: 100%;
+  /* height: auto lets aspect-ratio win over the <img height> attribute
+     (Cover.jsx sets width/height so space is reserved while loading). */
+  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: var(--radius-md);

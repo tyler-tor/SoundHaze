@@ -145,3 +145,7 @@
   .profile-image-btn .profile-name { display: none; }
   .profile-image-btn { padding: 3px; }
 }
+
+/* "Account settings" is a link styled like the Log out button. */
+.profile-dropdown a.menu-btn { display: flex; align-items: center; color: var(--text); text-decoration: none; }
+.profile-dropdown a.menu-btn:hover { color: var(--text); text-decoration: none; }

@@ -6,6 +6,13 @@ You can add albums and songs by signing up or logging in if a account is already
 Also if you don't want to make a account feel free to use the Demo User to test the sight out before you make a account.
 
 
+## Demo music
+
+The demo data uses real, freely licensed music (Creative Commons) by Josh
+Woodward, Chris Zabriskie, Broke For Free, Komiku, Ketsa and Kevin MacLeod.
+See [MUSIC_CREDITS.md](MUSIC_CREDITS.md) for every track, its license and
+where it comes from.
+
 ## Technologies:
 - React
 - Redux

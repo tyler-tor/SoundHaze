@@ -15,6 +15,7 @@ import { myPlaylists, myAlbums } from './store/session';
 import DisplayAlbumInfo from './components/Albums/DisplayAlbumInfo';
 import DisplayPlaylistInfo from './components/Playlists/DisplayPlaylistInfo';
 import PageNotFound from './components/PageNotFound';
+import Settings from './components/Settings';
 import { DemoNotice } from './components/common';
 import './index.css'
 
@@ -58,6 +59,7 @@ function App() {
             <Route path='/playlists' element={<Playlists />} />
             <Route path='/songs' element={<Songs />} />
             <Route path='/signup' element={<SignupFormPage />} />
+            <Route path='/settings' element={<Settings />} />
             <Route path='/' element={<HomePage />} />
             <Route path='*' element={<PageNotFound />} />
           </Routes>)}

@@ -176,4 +176,56 @@ export const logoutUser = () => async (dispatch) => {
     };
 };
 
+// ---- Settings page (routes/api/account.js) --------------------------------
+// Each throws the failed Response (like csrfFetch); the page turns it into
+// messages with getErrorMessages().
+
+export const updateProfile = (fields) => async (dispatch) => {
+    const res = await csrfFetch('/api/account/profile', {
+        method: 'PUT',
+        body: JSON.stringify(fields)
+    });
+    const user = await res.json();
+    // The server re-issued the login cookie, and the CSRF token is tied to it.
+    await restoreCSRF();
+    dispatch(setSessionUser(user));
+    return user;
+};
+
+export const updateProfilePicture = (image) => async (dispatch) => {
+    const formData = new FormData();
+    formData.append('image', image);
+    const res = await csrfFetch('/api/account/picture', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'multipart/form-data' },
+        body: formData
+    });
+    const user = await res.json();
+    dispatch(setSessionUser(user));
+    return user;
+};
+
+export const removeProfilePicture = () => async (dispatch) => {
+    const res = await csrfFetch('/api/account/picture', { method: 'DELETE' });
+    const user = await res.json();
+    dispatch(setSessionUser(user));
+    return user;
+};
+
+export const changePassword = async (currentPassword, newPassword) => {
+    await csrfFetch('/api/account/password', {
+        method: 'PUT',
+        body: JSON.stringify({ currentPassword, newPassword })
+    });
+};
+
+export const deleteAccount = (password) => async (dispatch) => {
+    await csrfFetch('/api/account', {
+        method: 'DELETE',
+        body: JSON.stringify({ password })
+    });
+    await restoreCSRF(); // logged out -> new CSRF token
+    dispatch(removeSessionUser());
+};
+
 export default sessionSlice.reducer;
