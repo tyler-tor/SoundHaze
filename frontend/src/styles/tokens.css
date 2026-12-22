@@ -2,9 +2,14 @@
    Everything visual comes from these variables: change a value here and the
    whole app follows. Contrast ratios (WCAG) are noted where they matter.
 
-   Theme: "dusk". A blue-plum night, one rose accent (--haze), text in a
-   slightly violet white. The signature idea is *haze*: covers are blurred
-   into soft mist behind headers and the player. */
+   Two themes, chosen with the switch in the footer (System / Light / Dark):
+   - "dusk" (dark): a blue-plum night, one rose accent (--haze), text in a
+     slightly violet white.
+   - "daybreak" (light): the same rose and violet on a pale lilac morning.
+   The signature idea is *haze*: covers are blurred into soft mist behind
+   headers and the player. <html data-theme="light|dark"> picks the theme:
+   index.html sets it before the first paint, context/Theme.jsx keeps it up
+   to date. Components only use the semantic names, never the raw palette. */
 
 @import '@fontsource-variable/fraunces/opsz.css';
 @import '@fontsource-variable/hanken-grotesk/index.css';
@@ -44,6 +49,20 @@
   --success: #7ee0b0;
   --success-bg: #14301f;
   --focus: #ffffff;                 /* focus ring, always visible on dark */
+
+  /* Translucent bars, tints and glows that differ per theme */
+  --nav-bg: rgb(18 16 26 / 0.82);
+  --player-bg: rgb(23 20 33 / 0.86);
+  --scrim: rgb(8 6 14 / 0.72);
+  --hover-tint: rgb(255 255 255 / 0.08);
+  --row-hover: rgb(255 255 255 / 0.03);
+  --track-bg: var(--dusk-600);      /* progress and volume bars */
+  --track-buffer: var(--dusk-500);
+  --fallback-a: var(--dusk-700);    /* cover placeholder gradient */
+  --fallback-b: var(--dusk-600);
+  --glow-1: rgb(108 75 214 / 0.22); /* background mist */
+  --glow-2: rgb(255 122 162 / 0.10);
+  --shadow-btn: 0 6px 16px -4px rgb(0 0 0 / 0.55);
 
   /* ---- Typography ---- */
   --font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -103,6 +122,43 @@
   --z-player: 30;
   --z-modal: 50;
   --z-toast: 60;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f7f4fb;
+  --bg-sunk: #efeaf6;
+  --surface: #ffffff;
+  --surface-raised: #f1ecf8;
+  --border: #e3dcee;
+  --border-strong: #8b829f;         /* 3.6:1 on --surface */
+  --text: #1c1827;                  /* 16.3:1 on --bg */
+  --text-muted: #5b546d;            /* 6.9:1 on --bg, 6.6:1 on --surface-raised */
+  --accent: #b8336a;                /* 5.3:1 on --bg */
+  --accent-hover: #9e2457;
+  --accent-pressed: #861d4a;
+  --on-accent: #ffffff;             /* 5.6:1 on --accent */
+  --danger: #b42335;
+  --danger-bg: #fde7ea;
+  --success: #17794a;
+  --success-bg: #e1f5ea;
+  --focus: #1c1827;
+
+  --nav-bg: rgb(247 244 251 / 0.85);
+  --player-bg: rgb(255 255 255 / 0.88);
+  --scrim: rgb(28 24 39 / 0.55);
+  --hover-tint: rgb(28 24 39 / 0.06);
+  --row-hover: rgb(28 24 39 / 0.035);
+  --track-bg: #e3dcee;
+  --track-buffer: #cbc2db;
+  --fallback-a: #ece5f6;
+  --fallback-b: #ddd3ec;
+  --glow-1: rgb(108 75 214 / 0.12);
+  --glow-2: rgb(255 122 162 / 0.12);
+  --shadow-btn: 0 6px 16px -6px rgb(120 40 80 / 0.45);
+  --shadow-cover: 0 10px 30px -12px rgb(40 20 60 / 0.35);
+  --shadow-sheet: 0 30px 80px -20px rgb(40 20 60 / 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

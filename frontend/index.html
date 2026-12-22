@@ -4,6 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#12101a" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Choose light or dark before the page is drawn, so there is no flash of
+      // the wrong theme. "soundhaze.theme" is saved by the footer switch
+      // (context/Theme.jsx); without it, follow the OS setting.
+      (function () {
+        var choice = 'system';
+        try { choice = localStorage.getItem('soundhaze.theme') || 'system'; } catch (e) {}
+        var dark = choice === 'dark' ||
+          (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#12101a' : '#f7f4fb');
+      })();
+    </script>
     <meta name="description" content="SoundHaze: upload your songs, group them into albums, and build playlists. Try the demo with one click." />
     <link rel="manifest" href="/manifest.json" />
     <title>SoundHaze</title>

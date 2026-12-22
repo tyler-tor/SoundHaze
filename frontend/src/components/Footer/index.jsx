@@ -1,10 +1,28 @@
 import { FaGithub, FaLinkedin, FaMusic } from 'react-icons/fa';
+import { FiMonitor, FiMoon, FiSun } from 'react-icons/fi';
+import { useTheme } from '../../context/Theme';
 import './footer.css';
 
-// Small site footer (S35 finishes the old unused Footer component).
-const Footer = () => (
+const THEME_OPTIONS = [
+    { value: 'system', label: 'System', Icon: FiMonitor },
+    { value: 'light', label: 'Light', Icon: FiSun },
+    { value: 'dark', label: 'Dark', Icon: FiMoon },
+];
+
+// Small site footer: about line, colour theme switch, links.
+const Footer = () => {
+    const { theme, setTheme } = useTheme();
+    return (
     <footer className='site-footer'>
         <p className='muted'>SoundHaze is a portfolio project. Upload, listen, and build playlists.</p>
+        <div className='segmented site-footer-theme' role='group' aria-label='Colour theme'>
+            {THEME_OPTIONS.map(({ value, label, Icon }) => (
+                <button key={value} type='button' aria-pressed={theme === value} onClick={() => setTheme(value)}
+                    title={value === 'system' ? 'Follow your device setting' : `${label} theme`}>
+                    <Icon aria-hidden='true' /><span>{label}</span>
+                </button>
+            ))}
+        </div>
         <ul className='site-footer-links'>
             <li>
                 {/* The demo music is Creative Commons licensed: who made it and under which license.
@@ -25,6 +43,7 @@ const Footer = () => (
             </li>
         </ul>
     </footer>
-);
+    );
+};
 
 export default Footer;

@@ -6,7 +6,7 @@
   right: 0;
   bottom: var(--tabbar-height);
   z-index: var(--z-player);
-  background: rgb(23 20 33 / 0.86);
+  background: var(--player-bg);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
   border-top: 1px solid var(--border);
@@ -46,18 +46,18 @@ a.now-playing-title:hover { color: var(--accent); text-decoration: none; }
 .media-player .rhap_main { gap: var(--space-2); }
 .media-player .rhap_horizontal-reverse .rhap_progress-section { margin: 0 var(--space-3); }
 .media-player .rhap_time { color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.media-player .rhap_progress-bar { background: var(--dusk-600); height: 6px; border-radius: 3px; }
+.media-player .rhap_progress-bar { background: var(--track-bg); height: 6px; border-radius: 3px; }
 .media-player .rhap_progress-filled,
 .media-player .rhap_volume-bar .rhap_progress-filled { background: var(--accent); }
 .media-player .rhap_progress-indicator,
 .media-player .rhap_volume-indicator { background: var(--text); box-shadow: none; width: 14px; height: 14px; top: -4px; }
-.media-player .rhap_download-progress { background: var(--dusk-500); }
+.media-player .rhap_download-progress { background: var(--track-buffer); }
 .media-player .rhap_button-clear { color: var(--text); }
 .media-player .rhap_button-clear:hover { color: var(--accent); }
 .media-player .rhap_main-controls-button { color: var(--text); }
 .media-player .rhap_play-pause-button { font-size: 48px; width: 48px; height: 48px; color: var(--accent); }
 .media-player .rhap_volume-button { color: var(--text-muted); }
-.media-player .rhap_volume-bar { background: var(--dusk-600); }
+.media-player .rhap_volume-bar { background: var(--track-bg); }
 .media-player .rhap_additional-controls { flex: 0 0 auto; }
 .media-player .rhap_button-clear:focus-visible,
 .media-player .rhap_progress-container:focus-visible,

@@ -13,3 +13,20 @@
 .site-footer-links { display: flex; gap: var(--space-5); }
 .site-footer-links a { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); }
 .site-footer-links a:hover { color: var(--text); }
+
+/* Colour theme switch (System / Light / Dark) */
+.segmented { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-raised); border-radius: var(--radius-pill); }
+.segmented button {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  min-height: 36px; padding: 0 var(--space-4);
+  border: 0; border-radius: var(--radius-pill); background: transparent;
+  color: var(--text); font: inherit; font-weight: 600; font-size: var(--text-sm); cursor: pointer;
+}
+.segmented button:hover { background: var(--hover-tint); }
+.segmented button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.segmented svg { flex: none; }
+/* Narrow screens: icons only (the buttons keep their names for screen readers). */
+@media (max-width: 480px) {
+  .segmented button { padding: 0 var(--space-3); }
+  .segmented span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

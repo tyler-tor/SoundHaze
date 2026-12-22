@@ -18,8 +18,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(60rem 36rem at 85% -10%, rgb(108 75 214 / 0.22), transparent 60%),
-    radial-gradient(50rem 30rem at -10% 10%, rgb(255 122 162 / 0.10), transparent 60%),
+    radial-gradient(60rem 36rem at 85% -10%, var(--glow-1), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 10%, var(--glow-2), transparent 60%),
     var(--bg);
   background-attachment: fixed;
   color: var(--text);
@@ -240,7 +240,7 @@ input[type='file']::file-selector-button {
 .cover-fallback {
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--dusk-700), var(--dusk-600));
+  background: linear-gradient(135deg, var(--fallback-a), var(--fallback-b));
   color: var(--text-muted);
   font-family: var(--font-display);
   font-size: var(--text-3xl);
@@ -304,7 +304,7 @@ a.tile-title:hover { color: var(--accent); text-decoration: none; }
   background: var(--accent);
   color: var(--on-accent);
   cursor: pointer;
-  box-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.55);
+  box-shadow: var(--shadow-btn);
   transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .play-btn svg { width: 24px; height: 24px; }
@@ -321,7 +321,7 @@ a.tile-title:hover { color: var(--accent); text-decoration: none; }
   padding: var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--border);
 }
-.track:hover { background: rgb(255 255 255 / 0.03); }
+.track:hover { background: var(--row-hover); }
 .track-cover { width: 56px; }
 .track-cover .cover { border-radius: var(--radius-xs); }
 .track-main { min-width: 0; }
