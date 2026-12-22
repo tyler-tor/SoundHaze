@@ -113,15 +113,15 @@ test('restores everything the demo user changed, and nothing of other users', as
   const meteora = await Album.findOne({ where: { userId: demo.id, title: 'Jazz Sampler' } });
   const papercut = await findSong('Night on the Docks - Sax');
   const papercutId = papercut.id;
-  const kidsSong = await findSong('Backed Vibes Clean');
+  const kidsSong = await findSong('Backed Vibes (clean)');
 
   // What visitors might do while logged in as the demo user:
   await papercut.update({ title: 'Night on the Docks (live)', description: 'edited' });
   const closer = await findSong('Dances and Dames');
-  const crawling = await findSong('AcidJazz');
+  const crawling = await findSong('Acid Trumpet');
   await closer.update({ title: 'tmp-swap' });
   await crawling.update({ title: 'Dances and Dames' });
-  await closer.update({ title: 'AcidJazz' }); // two titles swapped
+  await closer.update({ title: 'Acid Trumpet' }); // two titles swapped
   await (await findSong('Off to Osaka')).destroy(); // a seed song deleted
   await meteora.update({ title: 'Jazz Sampler (Deluxe)', previewImage: 'https://example.test/x.webp' });
   const mixtape = await Album.create({ title: 'My Mixtape', description: 'new', previewImage: 'https://example.test/m.webp', userId: demo.id });

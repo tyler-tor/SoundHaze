@@ -44,7 +44,7 @@ the artists' own cover art.
 - License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Source: https://incompetech.com/music/royalty-free/music.html
 - Shared in the app by the demo account (Demo-lition), so visitors can try editing their own songs.
-- Tracks used: "Night on the Docks - Sax", "I Knew a Guy", "Dances and Dames", "Backed Vibes Clean", "AcidJazz", "Off to Osaka", "As I Figure"
+- Tracks used: "Night on the Docks - Sax", "I Knew a Guy", "Dances and Dames", "Backed Vibes (clean)", "Acid Trumpet", "Off to Osaka", "As I Figure"
 
 Files were not changed (no edits or remixes), only renamed and uploaded.
 If you are one of these artists and want something changed or removed, please

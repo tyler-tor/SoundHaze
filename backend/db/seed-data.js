@@ -188,8 +188,8 @@ module.exports = {
         ['Night on the Docks - Sax', 'seed/audio/song-034.mp3'],
         ['I Knew a Guy', 'seed/audio/song-035.mp3'],
         ['Dances and Dames', 'seed/audio/song-036.mp3'],
-        ['Backed Vibes Clean', 'seed/audio/song-037.mp3'],
-        ['AcidJazz', 'seed/audio/song-038.mp3'],
+        ['Backed Vibes (clean)', 'seed/audio/song-037.mp3'],
+        ['Acid Trumpet', 'seed/audio/song-038.mp3'],
         ['Off to Osaka', 'seed/audio/song-039.mp3'],
         ['As I Figure', 'seed/audio/song-040.mp3'],
       ],
@@ -201,7 +201,7 @@ module.exports = {
       name: 'Late Night Focus',
       owner: 'Demo-lition',
       cover: 'seed/covers/playlist-01.webp',
-      songs: ['Cylinder One', 'Cylinder Three', 'Murmur', 'Only Knows', 'Backed Vibes Clean', 'Cylinder Five', 'Soft Landing', 'A Year'],
+      songs: ['Cylinder One', 'Cylinder Three', 'Murmur', 'Only Knows', 'Backed Vibes (clean)', 'Cylinder Five', 'Soft Landing', 'A Year'],
     },
     {
       name: 'Road Trip',
@@ -231,7 +231,7 @@ module.exports = {
       name: 'Upbeat Mornings',
       owner: 'vinyl.marco',
       cover: 'seed/covers/playlist-06.webp',
-      songs: ['Unrealness', 'This Is Everything', 'Cuban Crunch', 'As Colourful As Ever', 'All Fine All Shine', 'AcidJazz'],
+      songs: ['Unrealness', 'This Is Everything', 'Cuban Crunch', 'As Colourful As Ever', 'All Fine All Shine', 'Acid Trumpet'],
     },
     {
       name: 'Game Night',
